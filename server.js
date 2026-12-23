@@ -72,25 +72,17 @@ function makeInitialState() {
       title: 'XAUUSDc Trading Summary',
       accountType: 'CENT ACCOUNT',
       currencySymbol: '$',
-      startBalanceUsd: 1000.00,
+      startBalanceUsd: 0,
       dateRangeOverride: '',
       winRateOverride: '',
-      slTpSubtitle: 'SL: 8-15 pts · TP: 1:1.5',
+      slTpSubtitle: 'SL: 0 pts · TP: 0',
       beSubtitleOverride: '',
       autoSignOutcomes: true,
+      uiStyle: 'obsidian',
+      snowEnabled: true,
       countOffsets: { tp: 0, sl: 0, be: 0, wrWins: 0, wrTotal: 0 }
     },
-    entries: [
-      { id: 'seed-1', date: '2026-12-08', pnl: -63.91, outcome: 'SL', detail: 'SL Hit (8-15 pts) - Trade 1', lot: '', entry: '', sl: '', tp: '', note: '' },
-      { id: 'seed-2', date: '2026-12-09', pnl: 295.06, outcome: 'TP', detail: 'TP Hit (1:1.5) - Trade 2', lot: '', entry: '', sl: '', tp: '', note: '' },
-      { id: 'seed-3', date: '2026-12-11', pnl: -163.33, outcome: 'SL', detail: 'SL Hit (8-15 pts) - Trade 3', lot: '', entry: '', sl: '', tp: '', note: '' },
-      { id: 'seed-4', date: '2026-12-14', pnl: 152.52, outcome: 'TP', detail: 'TP Hit (1:1.5) - Trade 4', lot: '', entry: '', sl: '', tp: '', note: '' },
-      { id: 'seed-5', date: '2026-12-15', pnl: 3.07, outcome: 'BE', detail: 'BE (+5.00 pts) - Trade 5', pts: 5.00, lot: '', entry: '', sl: '', tp: '', note: '' },
-      { id: 'seed-6', date: '2026-12-17', pnl: -145.98, outcome: 'SL', detail: 'SL Hit (8-15 pts) - Trade 6', lot: '', entry: '', sl: '', tp: '', note: '' },
-      { id: 'seed-7', date: '2026-12-18', pnl: 196.17, outcome: 'TP', detail: 'TP Hit (1:1.5) - Trade 7', lot: '', entry: '', sl: '', tp: '', note: '' },
-      { id: 'seed-8', date: '2026-12-22', pnl: 224.24, outcome: 'TP', detail: 'TP Hit (1:1.5) - Trade 8', lot: '', entry: '', sl: '', tp: '', note: '' },
-      { id: 'seed-9', date: '2026-12-23', pnl: 142.15, outcome: 'TP', detail: 'TP Hit (+$8.40 & +$133.75) - Today', legs: [8.40, 133.75], lot: '', entry: '', sl: '', tp: '', note: '' }
-    ],
+    entries: [],
     dailyNotes: {},
     journal: {
       tabs: [
@@ -245,6 +237,8 @@ function sanitizeSettings(raw, fallback) {
     slTpSubtitle: raw.slTpSubtitle !== undefined ? String(raw.slTpSubtitle) : base.slTpSubtitle,
     beSubtitleOverride: raw.beSubtitleOverride !== undefined ? String(raw.beSubtitleOverride) : '',
     autoSignOutcomes: typeof raw.autoSignOutcomes === 'boolean' ? raw.autoSignOutcomes : true,
+    uiStyle: String(raw.uiStyle || '').trim().toLowerCase() === 'christmas' ? 'christmas' : 'obsidian',
+    snowEnabled: typeof raw.snowEnabled === 'boolean' ? raw.snowEnabled : true,
     countOffsets: {
       tp: toInt(offRaw.tp),
       sl: toInt(offRaw.sl),
