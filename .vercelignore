@@ -1,0 +1,12 @@
+# Exclude local backend & scripts so Vercel deploys purely as static HTML (no serverless function crash)
+server.js
+server.py
+package.json
+start.bat
+start.sh
+data.json
+data/
+README.md
+.git
+.gitignore
+.nojekyll

@@ -24,8 +24,9 @@ const { spawn } = require('node:child_process');
 const ROOT_DIR = __dirname;
 const DATA_DIR = path.join(ROOT_DIR, 'data');
 const BACKUP_DIR = path.join(DATA_DIR, 'backups');
-const DATA_FILE = path.join(DATA_DIR, 'journal-data.json');
-const ROOT_LEGACY_DATA_FILE = path.join(ROOT_DIR, 'data.json');
+const DATA_FILE = path.join(ROOT_DIR, 'data.json');
+const LEGACY_DATA_FILE = path.join(DATA_DIR, 'journal-data.json');
+const BLOCKED_STATIC_FILES = new Set(['data.json', 'server.js', 'server.py', 'package.json', 'start.bat', 'start.sh']);
 const MAX_BODY_BYTES = 25 * 1024 * 1024; // 25 MB
 const MAX_BACKUPS = 25;
 const BACKUP_COOLDOWN_MS = 30 * 1000;
@@ -323,16 +324,16 @@ function loadOrInitData() {
       }
     }
   }
-  if (!fs.existsSync(DATA_FILE) && fs.existsSync(ROOT_LEGACY_DATA_FILE)) {
+  if (!fs.existsSync(DATA_FILE) && fs.existsSync(LEGACY_DATA_FILE)) {
     try {
-      const legacy = JSON.parse(fs.readFileSync(ROOT_LEGACY_DATA_FILE, 'utf8'));
+      const legacy = JSON.parse(fs.readFileSync(LEGACY_DATA_FILE, 'utf8'));
       if (legacy && typeof legacy === 'object') {
         const imported = {
           version: 7,
           revision: Math.max(1, Number.parseInt(legacy.revision, 10) || 1),
           updatedAt: Number(legacy.updatedAt) || Date.now(),
-          hasUserEdits: true,
-          lastClientId: 'root-data-json',
+          hasUserEdits: Boolean(legacy.hasUserEdits),
+          lastClientId: String(legacy.lastClientId || 'migrated'),
           settings: sanitizeSettings(legacy.settings),
           entries: sanitizeEntries(Array.isArray(legacy.entries) ? legacy.entries : []),
           dailyNotes: sanitizeDailyNotes(legacy.dailyNotes),
@@ -340,7 +341,7 @@ function loadOrInitData() {
         };
         atomicWriteJson(DATA_FILE, imported);
         createBackup(imported, true);
-        console.log('[OK] Imported ./data.json into data/journal-data.json');
+        console.log('[OK] Migrated data/journal-data.json -> ./data.json');
         return imported;
       }
     } catch {}
@@ -348,7 +349,7 @@ function loadOrInitData() {
   const fresh = makeInitialState();
   atomicWriteJson(DATA_FILE, fresh);
   createBackup(fresh, true);
-  console.log('[OK] Auto-created data/journal-data.json');
+  console.log('[OK] Auto-created ./data.json');
   return fresh;
 }
 
@@ -699,9 +700,13 @@ function serveStatic(req, res, pathname) {
   try { rel = decodeURIComponent(rel); } catch { return sendJson(req, res, 400, { ok: false, error: 'Bad path' }); }
   rel = rel.replace(/\\/g, '/');
 
-  // Block hidden files, traversal, and direct static access to ./data
+  // Block hidden files, traversal, direct access to ./data, and server/data.json internals
   const segments = rel.split('/').filter(Boolean);
-  if (segments.some(s => s === '..' || s.startsWith('.')) || (segments[0] && segments[0].toLowerCase() === 'data')) {
+  if (
+    segments.some(s => s === '..' || s.startsWith('.')) ||
+    (segments[0] && segments[0].toLowerCase() === 'data') ||
+    (segments.length === 1 && BLOCKED_STATIC_FILES.has(segments[0].toLowerCase()))
+  ) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     return res.end('Forbidden');
   }
@@ -752,7 +757,7 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         app: 'yuri-trader-journal',
         engine: 'node',
-        storage: 'data/journal-data.json',
+        storage: 'data.json',
         revision: currentData.revision,
         clients: Math.max(1, sseClients.size),
         backups: listBackupFiles().length,
@@ -967,7 +972,7 @@ function listenWithFallback(port, attemptsLeft = 20) {
     if (lanUrls.length) {
       lanUrls.forEach((u, i) => console.log(`  LAN / Wi-Fi  : ${u}${i === 0 ? '  (share on same network)' : ''}`));
     }
-    console.log(`  Data File    : ${path.relative(process.cwd(), DATA_FILE) || 'data/journal-data.json'}`);
+    console.log(`  Data File    : ./data.json (auto-created)`);
     console.log(`  Backups Dir  : data/backups/ (${listBackupFiles().length} snapshots)`);
     console.log('  CORS / PNA   : Enabled (works with LAN, Cloudflare, ngrok)');
     console.log('  Tunnel Tip   : cloudflared tunnel --url http://localhost:' + activePort);
@@ -979,7 +984,7 @@ function listenWithFallback(port, attemptsLeft = 20) {
 }
 
 process.on('SIGINT', () => {
-  console.log('\n[OK] Server stopped cleanly. Your data is saved in ./data/journal-data.json');
+  console.log('\n[OK] Server stopped cleanly. Your data is saved in ./data.json');
   process.exit(0);
 });
 

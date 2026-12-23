@@ -1,9 +1,13 @@
-# Rolling server backups & atomic write temp files
+# Local live data & rolling backups (never accidentally leak private trades to public GitHub)
+data.json
 data/backups/
 data/.tmp-*
 data/*.corrupted-*.json
+*.corrupted-*.json
+.tmp-*
 
-# Optional dependencies / OS files
+# Optional dependencies / build outputs / OS files
+dist/
 node_modules/
 __pycache__/
 *.pyc

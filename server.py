@@ -34,8 +34,9 @@ from pathlib import Path
 ROOT_DIR = Path(__file__).resolve().parent
 DATA_DIR = ROOT_DIR / "data"
 BACKUP_DIR = DATA_DIR / "backups"
-DATA_FILE = DATA_DIR / "journal-data.json"
-ROOT_LEGACY_DATA_FILE = ROOT_DIR / "data.json"
+DATA_FILE = ROOT_DIR / "data.json"
+LEGACY_DATA_FILE = DATA_DIR / "journal-data.json"
+BLOCKED_STATIC_FILES = {"data.json", "server.js", "server.py", "package.json", "start.bat", "start.sh"}
 MAX_BODY_BYTES = 25 * 1024 * 1024  # 25 MB
 MAX_BACKUPS = 25
 BACKUP_COOLDOWN_SEC = 30.0
@@ -356,16 +357,16 @@ class JournalStore:
                             return rec
                     except Exception:
                         continue
-        if not DATA_FILE.exists() and ROOT_LEGACY_DATA_FILE.exists():
+        if not DATA_FILE.exists() and LEGACY_DATA_FILE.exists():
             try:
-                legacy = json.loads(ROOT_LEGACY_DATA_FILE.read_text(encoding="utf-8"))
+                legacy = json.loads(LEGACY_DATA_FILE.read_text(encoding="utf-8"))
                 if isinstance(legacy, dict):
                     imported = {
                         "version": 7,
                         "revision": max(1, int(legacy.get("revision") or 1)),
                         "updatedAt": int(legacy.get("updatedAt") or int(time.time() * 1000)),
-                        "hasUserEdits": True,
-                        "lastClientId": "root-data-json",
+                        "hasUserEdits": bool(legacy.get("hasUserEdits")),
+                        "lastClientId": str(legacy.get("lastClientId") or "migrated"),
                         "settings": sanitize_settings(legacy.get("settings")),
                         "entries": sanitize_entries(legacy.get("entries") if isinstance(legacy.get("entries"), list) else []),
                         "dailyNotes": sanitize_daily_notes(legacy.get("dailyNotes")),
@@ -373,14 +374,14 @@ class JournalStore:
                     }
                     atomic_write_json(DATA_FILE, imported)
                     self._create_backup_unlocked(imported, force=True)
-                    print("[OK] Imported ./data.json into data/journal-data.json", flush=True)
+                    print("[OK] Migrated data/journal-data.json -> ./data.json", flush=True)
                     return imported
             except Exception:
                 pass
         fresh = make_initial_state()
         atomic_write_json(DATA_FILE, fresh)
         self._create_backup_unlocked(fresh, force=True)
-        print("[OK] Auto-created data/journal-data.json", flush=True)
+        print("[OK] Auto-created ./data.json", flush=True)
         return fresh
 
     def snapshot(self) -> dict:
@@ -790,7 +791,11 @@ class Handler(BaseHTTPRequestHandler):
         rel = "/index.html" if pathname == "/" else urllib.parse.unquote(pathname)
         rel = rel.replace("\\", "/")
         parts = [p for p in rel.split("/") if p]
-        if any(p == ".." or p.startswith(".") for p in parts) or (parts and parts[0].lower() == "data"):
+        if (
+            any(p == ".." or p.startswith(".") for p in parts)
+            or (parts and parts[0].lower() == "data")
+            or (len(parts) == 1 and parts[0].lower() in BLOCKED_STATIC_FILES)
+        ):
             self.send_response(403)
             self._set_cors()
             self.end_headers()
@@ -847,7 +852,7 @@ class Handler(BaseHTTPRequestHandler):
                 "ok": True,
                 "app": "yuri-trader-journal",
                 "engine": "python",
-                "storage": "data/journal-data.json",
+                "storage": "data.json",
                 "revision": snap["revision"],
                 "clients": STORE.client_count(),
                 "backups": len(list_backup_files()),
@@ -1082,7 +1087,7 @@ def main() -> None:
     for i, url in enumerate(lan_urls):
         suffix = "  (share on same network)" if i == 0 else ""
         print(f"  LAN / Wi-Fi  : {url}{suffix}")
-    print("  Data File    : data/journal-data.json")
+    print("  Data File    : ./data.json (auto-created)")
     print(f"  Backups Dir  : data/backups/ ({len(list_backup_files())} snapshots)")
     print("  CORS / PNA   : Enabled (works with LAN, Cloudflare, ngrok)")
     print(f"  Tunnel Tip   : cloudflared tunnel --url http://localhost:{ACTIVE_PORT}")
@@ -1097,7 +1102,7 @@ def main() -> None:
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        print("\n[OK] Server stopped cleanly. Your data is saved in ./data/journal-data.json")
+        print("\n[OK] Server stopped cleanly. Your data is saved in ./data.json")
     finally:
         srv.server_close()
 

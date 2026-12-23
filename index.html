@@ -837,9 +837,9 @@
         </button>
       </div>
       <div class="cmd-right">
-        <button type="button" class="sync-pill status-local" id="syncStatusBtn" aria-haspopup="dialog" title="Sync status & cross-device hosting">
+        <button type="button" class="sync-pill status-local" id="syncStatusBtn" aria-haspopup="dialog" title="Hybrid mode indicator (Shared Server or Browser Local) & sync settings">
           <span class="sync-dot" aria-hidden="true"></span>
-          <span id="syncStatusText">Local Saved</span>
+          <span id="syncStatusText">Browser Local</span>
         </button>
         <button type="button" class="btn-edit-mode" id="customizeBtn" aria-haspopup="dialog" title="Customize all workspace titles, currency, balance, badges, and offsets">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
@@ -1556,7 +1556,7 @@
         </button>
       </div>
       <p style="font-size:0.85rem;color:var(--ink-2);line-height:1.58;margin-bottom:18px;">
-        This wipes all saved trades, daily reflections, journal tabs, and custom overrides from browser storage (<code class="mono" style="color:var(--ink-1);">IndexedDB</code> &amp; <code class="mono" style="color:var(--ink-1);">localStorage</code>), resetting every card and chart back to a clean 0.00 blank state.<span id="confirmServerNote" hidden> Since Host Server Sync is active, this also clears <code class="mono" style="color:var(--ink-1);">./data/journal-data.json</code> (an automatic backup snapshot is saved first).</span><span id="confirmCloudNote" hidden> Since Cloud Sync is active, this also clears the connected shared room.</span> You can click <strong>Undo</strong> right afterward if needed.
+        This wipes all saved trades, daily reflections, journal tabs, and custom overrides from browser storage (<code class="mono" style="color:var(--ink-1);">IndexedDB</code> &amp; <code class="mono" style="color:var(--ink-1);">localStorage</code>), resetting every card and chart back to a clean 0.00 blank state.<span id="confirmServerNote" hidden> Since <strong>Shared Server</strong> mode is active, this also clears <code class="mono" style="color:var(--ink-1);">./data.json</code> (an automatic backup snapshot is saved first).</span><span id="confirmCloudNote" hidden> Since Cloud Sync is active, this also clears the connected shared room.</span> You can click <strong>Undo</strong> right afterward if needed.
       </p>
       <div style="display:flex;justify-content:flex-end;gap:10px;">
         <button type="button" class="btn-ghost" id="cancelConfirmBtn">Cancel</button>
@@ -1580,7 +1580,7 @@
 
       <div style="display:flex;flex-direction:column;gap:14px;">
         <div class="sync-feedback" id="syncFeedbackBox">
-          Status: <strong>Local Saved</strong> — all trades, notes, and settings save automatically to this device and work offline.
+          Status: <strong>Browser Local</strong> — all trades, notes, and settings save automatically in this browser and work offline.
         </div>
 
         <div class="sync-section">
@@ -1593,7 +1593,7 @@
             <input type="text" id="serverUrlInput" class="field-input mono" placeholder="Blank = auto current host (or e.g. 192.168.1.25:8787)" autocomplete="off" />
           </div>
           <p class="sync-note" id="serverSyncHelp">
-            When started with <code class="mono" style="color:var(--ink-2);">start.bat</code> / <code class="mono" style="color:var(--ink-2);">server.js</code> / <code class="mono" style="color:var(--ink-2);">server.py</code>, this page uses relative <code class="mono" style="color:var(--ink-2);">./api/*</code> endpoints (works over localhost, LAN IP, Cloudflare Tunnel, and ngrok) and saves atomically to <code class="mono" style="color:var(--ink-2);">./data/journal-data.json</code>.
+            Hybrid auto-detect checks relative <code class="mono" style="color:var(--ink-2);">./api/health</code> on startup (~1.5s): when run via <code class="mono" style="color:var(--ink-2);">start.bat</code> / <code class="mono" style="color:var(--ink-2);">server.js</code> / <code class="mono" style="color:var(--ink-2);">server.py</code> it switches to <strong>Shared Server</strong> (<code class="mono" style="color:var(--ink-2);">./data.json</code>); on GitHub Pages or <code class="mono" style="color:var(--ink-2);">file://</code> it switches seamlessly to <strong>Browser Local</strong>.
           </p>
           <div class="lan-url-list" id="serverLanUrlsBox" hidden></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
@@ -1776,7 +1776,8 @@
 
       let serverCfg = { customUrl: '', disabled: false };
       let serverCtx = {
-        connected: false, baseUrl: null, isCrossOrigin: false, storage: 'data/journal-data.json',
+        connected: false, wasConnectedOnce: false, staticFallback: false,
+        baseUrl: null, isCrossOrigin: false, storage: 'data.json',
         revision: 0, clients: 1, backups: 0, lanUrls: [], sseOpen: false,
         eventSource: null, pollTimer: null, retryTimer: null, retryDelayMs: 4000
       };
@@ -1785,7 +1786,7 @@
       let pendingServerConflict = null;
 
       let cloudCfg = { enabled: false, roomId: 'trading-journal-main', firebaseConfig: null };
-      let syncStatus = { mode: 'local', text: 'Local Saved', detail: 'Saved locally on this device (IndexedDB + localStorage).' };
+      let syncStatus = { mode: 'local', text: 'Browser Local', detail: 'Saved locally in this browser (IndexedDB + localStorage).' };
       let firestoreCtx = null;
       let cloudPushTimer = null;
       let pendingCloudPush = false;
@@ -2382,12 +2383,16 @@
         return lsOk;
       }
 
+      function shouldQueueForServer() {
+        return Boolean(serverCtx.connected || serverCtx.wasConnectedOnce || serverCfg.customUrl);
+      }
+
       function saveState(opts = {}) {
         const { fromRemote = false, forceServer = false } = opts;
         if (!fromRemote) {
           state.updatedAt = Date.now();
           state.hasLocalEdits = true;
-          if (getActiveServerBaseUrl() !== null) pendingServerPush = true;
+          if (shouldQueueForServer()) pendingServerPush = true;
         }
         writeLocalOnly();
         saveUiPrefs();
@@ -2402,19 +2407,19 @@
       function refreshSyncSummary() {
         const srvOn = serverCtx.connected;
         const cldOn = Boolean(cloudCfg.enabled && cloudCfg.firebaseConfig && firestoreCtx);
-        if (pendingServerPush && serverCtx.baseUrl !== null && !navigator.onLine) {
-          updateSyncUI('offline', 'Offline', 'Offline — saved locally & queued for host server sync.');
+        if (pendingServerPush && serverCtx.wasConnectedOnce && !navigator.onLine) {
+          updateSyncUI('offline', 'Offline', 'Offline — saved in browser & queued for Shared Server sync.');
         } else if (srvOn && cldOn) {
-          updateSyncUI('synced', 'Server + Cloud', `Saved to ./${serverCtx.storage} + Firestore room "${cloudCfg.roomId}".`);
+          updateSyncUI('synced', 'Shared Server', `Saved to ./${serverCtx.storage} + Firestore room "${cloudCfg.roomId}".`);
         } else if (srvOn) {
           const clientTxt = serverCtx.clients > 1 ? ` · ${serverCtx.clients} devices live` : '';
-          updateSyncUI('synced', 'Server Synced', `Saved to ./${serverCtx.storage} (rev ${serverCtx.revision})${clientTxt}.`);
+          updateSyncUI('synced', 'Shared Server', `Live sync active · ./${serverCtx.storage} (rev ${serverCtx.revision})${clientTxt}.`);
         } else if (cldOn) {
           updateSyncUI('synced', 'Cloud Synced', `Live Firestore room "${cloudCfg.roomId}" + browser backup.`);
         } else if (!navigator.onLine) {
-          updateSyncUI('offline', 'Offline', `Offline — saved safely to ${storageBackendLabel}.`);
+          updateSyncUI('local', 'Browser Local', `Offline — saved safely in this browser (${storageBackendLabel}).`);
         } else {
-          updateSyncUI('local', 'Local Saved', `Saved locally on this device (${storageBackendLabel}).`);
+          updateSyncUI('local', 'Browser Local', `Static / standalone mode — saved automatically in this browser (${storageBackendLabel}).`);
         }
       }
 
@@ -2424,25 +2429,26 @@
         if (pill && label) { pill.className = `sync-pill status-${mode}`; label.textContent = text; pill.title = syncStatus.detail; }
         const sum = document.getElementById('dataSyncSummary');
         if (sum) {
-          if (serverCtx.connected) sum.textContent = `Open access · Saved to ./${serverCtx.storage} + browser backup`;
+          if (serverCtx.connected) sum.textContent = `Shared Server · Open access · Saved to ./${serverCtx.storage} + browser backup`;
           else if (mode === 'synced' && cloudCfg.enabled) sum.textContent = `Open access · Cloud synced (${cloudCfg.roomId})`;
-          else if (mode === 'offline') sum.textContent = `Open access · Offline (saved in ${storageBackendLabel})`;
-          else sum.textContent = `Open access · Saved locally (${storageBackendLabel})`;
+          else sum.textContent = `Browser Local · Open access · Saved in ${storageBackendLabel}`;
         }
         const jf = document.getElementById('journalStorageLabel');
         if (jf) {
           jf.textContent = serverCtx.connected
-            ? `Saved automatically to ./${serverCtx.storage} + browser backup`
-            : `Saved automatically to ${storageBackendLabel}`;
+            ? `Shared Server: saved automatically to ./${serverCtx.storage} + browser backup`
+            : `Browser Local: saved automatically to ${storageBackendLabel}`;
         }
         const fb = document.getElementById('syncFeedbackBox');
         if (fb) {
           fb.className = `sync-feedback ${mode === 'synced' ? 'ok' : (mode === 'offline' ? 'warn' : (mode === 'error' ? 'err' : ''))}`;
-          fb.innerHTML = `Status: <strong>${escapeHtml(text)}</strong> — ${escapeHtml(syncStatus.detail)}`;
+          fb.innerHTML = `Mode: <strong>${escapeHtml(text)}</strong> — ${escapeHtml(syncStatus.detail)}`;
         }
         const srvBadge = document.getElementById('serverStateBadge');
         if (srvBadge) {
-          srvBadge.textContent = serverCtx.connected ? `Connected · rev ${serverCtx.revision}` : (getActiveServerBaseUrl() !== null ? 'Standby / Browser' : 'Browser Only');
+          srvBadge.textContent = serverCtx.connected
+            ? `Shared Server · rev ${serverCtx.revision}`
+            : (serverCtx.wasConnectedOnce ? 'Reconnecting…' : 'Browser Local');
           srvBadge.style.color = serverCtx.connected ? 'var(--mint)' : 'var(--gold)';
         }
         const showSrv = serverCtx.connected;
@@ -2481,6 +2487,8 @@
 
       function scheduleServerReconnect() {
         clearTimeout(serverCtx.retryTimer);
+        // Never spam /api/health on static hosts (e.g. GitHub Pages) unless a real server connected earlier
+        if (serverCtx.staticFallback && !serverCtx.wasConnectedOnce && !serverCfg.customUrl) return;
         if (getActiveServerBaseUrl() === null || serverCtx.connected || !navigator.onLine) return;
         serverCtx.retryTimer = setTimeout(async () => {
           if (document.hidden || serverCtx.connected || !navigator.onLine) {
@@ -2518,7 +2526,8 @@
         const baseUrl = getActiveServerBaseUrl();
         if (baseUrl === null) {
           serverCtx.baseUrl = null;
-          if (manual) updateSyncUI('local', 'Local Saved', 'Open via start.bat / server.js / server.py or enter a custom Server URL.');
+          serverCtx.staticFallback = true;
+          if (manual) updateSyncUI('local', 'Browser Local', 'Standalone file mode — open via start.bat for Shared Server, or enter a custom Server URL.');
           else refreshSyncSummary();
           return false;
         }
@@ -2531,11 +2540,12 @@
         serverCtx.isCrossOrigin = crossOrigin;
         const healthUrl = buildApiUrl('/api/health', baseUrl);
         if (manual) updateSyncUI('syncing', 'Connecting…', `Testing ${healthUrl}…`);
+        else updateSyncUI('syncing', 'Detecting…', 'Checking for Shared Server (./api/health)…');
 
         try {
           const hRes = await fetchWithTimeout(healthUrl, {
             method: 'GET', headers: buildApiHeaders(crossOrigin, false), cache: 'no-store'
-          }, manual ? 5000 : 2500);
+          }, manual ? 5000 : 1500);
           const ct = (hRes.headers.get('content-type') || '').toLowerCase();
           if (!hRes.ok || !ct.includes('application/json')) throw new Error(`HTTP ${hRes.status}`);
           const health = await hRes.json();
@@ -2543,7 +2553,7 @@
             throw new Error('Not a compatible trading journal sync server');
           }
 
-          serverCtx.storage = String(health.storage || 'data/journal-data.json');
+          serverCtx.storage = String(health.storage || 'data.json');
           serverCtx.clients = Number(health.clients) || 1;
           serverCtx.backups = Number(health.backups) || 0;
           serverCtx.lanUrls = Array.isArray(health.lanUrls) ? health.lanUrls.filter(u => typeof u === 'string') : [];
@@ -2555,6 +2565,8 @@
           const remote = await dRes.json();
 
           serverCtx.connected = true;
+          serverCtx.wasConnectedOnce = true;
+          serverCtx.staticFallback = false;
           serverCtx.retryDelayMs = 4000;
           const remoteRev = Number(remote.revision) || 1;
 
@@ -2585,9 +2597,13 @@
           return true;
         } catch (err) {
           serverCtx.connected = false;
+          if (!serverCtx.wasConnectedOnce) {
+            serverCtx.staticFallback = true;
+            pendingServerPush = false;
+          }
           if (manual) {
-            updateSyncUI('error', 'Server Error', `Could not reach ${baseUrl || location.origin} (${err?.message || 'network/CORS error'}). Browser storage remains active.`);
-            showToast('Server unreachable — staying in browser storage');
+            updateSyncUI('local', 'Browser Local', `No server at ${baseUrl || location.origin} (${err?.message || 'unreachable'}). Staying safely in Browser Local mode.`);
+            showToast('No server detected — using Browser Local mode');
           } else {
             refreshSyncSummary();
           }
@@ -2809,7 +2825,7 @@
         if (dirty) {
           state.updatedAt = Date.now();
           state.hasLocalEdits = true;
-          if (getActiveServerBaseUrl() !== null) pendingServerPush = true;
+          if (shouldQueueForServer()) pendingServerPush = true;
           writeLocalOnly();
           saveUiPrefs();
           pendingCloudPush = pendingCloudPush || Boolean(cloudCfg.enabled && cloudCfg.firebaseConfig);
@@ -3003,7 +3019,7 @@
               try { history.replaceState(null, '', location.href.split('#')[0]); } catch {}
               if (isLocalEmpty() || !state.hasLocalEdits) {
                 applyRemotePayload(snap, { markEdited: true });
-                if (getActiveServerBaseUrl() !== null) pendingServerPush = true;
+                if (shouldQueueForServer()) pendingServerPush = true;
                 focusCalendarOnLatestEntry(); saveState(); renderAll();
                 showToast(`Loaded shared journal (${state.entries.length} entries)`);
               } else {
@@ -4422,7 +4438,7 @@
         if (srvHelp) {
           srvHelp.innerHTML = serverCtx.connected
             ? `Live server connected at <code class="mono" style="color:var(--mint);">${escapeHtml(srvDisplayUrl)}</code>. All changes save atomically to <code class="mono" style="color:var(--ink-1);">./${escapeHtml(serverCtx.storage)}</code> with rolling backups (${serverCtx.backups}).`
-            : `When started with <code class="mono" style="color:var(--ink-2);">start.bat</code> / <code class="mono" style="color:var(--ink-2);">server.js</code> / <code class="mono" style="color:var(--ink-2);">server.py</code>, this page uses relative <code class="mono" style="color:var(--ink-2);">./api/*</code> endpoints (works over localhost, LAN IP, Cloudflare Tunnel, ngrok) and saves atomically to <code class="mono" style="color:var(--ink-2);">./data/journal-data.json</code>.`;
+            : `Hybrid auto-detect checks relative <code class="mono" style="color:var(--ink-2);">./api/health</code> on startup (~1.5s): when run via <code class="mono" style="color:var(--ink-2);">start.bat</code> / <code class="mono" style="color:var(--ink-2);">server.js</code> / <code class="mono" style="color:var(--ink-2);">server.py</code> it switches to <strong>Shared Server</strong> (<code class="mono" style="color:var(--ink-2);">./data.json</code>); on GitHub Pages or <code class="mono" style="color:var(--ink-2);">file://</code> it switches seamlessly to <strong>Browser Local</strong>.`;
         }
         updateSyncUI(syncStatus.mode, syncStatus.text, syncStatus.detail);
       }
@@ -4884,7 +4900,7 @@
 
         // Connectivity + Cross-tab
         window.addEventListener('online', () => {
-          if (serverCtx.connected || getActiveServerBaseUrl() !== null) {
+          if (serverCtx.connected || serverCtx.wasConnectedOnce || serverCfg.customUrl) {
             if (pendingServerPush) pushToServerNow(true, false);
             else probeAndConnectServer({ manual: false });
           }
@@ -4937,7 +4953,7 @@
 
         await checkUrlShareParams();
         const connected = await probeAndConnectServer({ manual: false });
-        if (!connected && getActiveServerBaseUrl() !== null) scheduleServerReconnect();
+        if (!connected && (serverCtx.wasConnectedOnce || serverCfg.customUrl)) scheduleServerReconnect();
         if (cloudCfg.enabled && cloudCfg.firebaseConfig) connectFirestore();
 
         const chartScript = document.getElementById('chartJsScript');

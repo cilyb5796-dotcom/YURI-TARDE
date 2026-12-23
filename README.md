@@ -1,65 +1,63 @@
-# Portable Trading Journal — Plug-and-Play Local Server
+# Portable Hybrid Trading Journal (Local Server + GitHub Pages)
 
-A 100% portable, zero-dependency local server project with full creator-level editing and live shared storage. Anyone connected to the server sees and edits the exact same live JSON file — whether **you** host it on your PC or **someone else** downloads the folder and hosts it on theirs.
+A 100% portable **Hybrid** trading journal that runs automatically **without editing a single line of code** in either mode:
 
-## Project Files
+- **Shared Server Mode (`Shared Server`)** — launched via `start.bat` / `start.sh` / `server.js` / `server.py`: saves shared live data to an auto-created `./data.json` (with rolling backups in `./data/backups/`), broadcasts live updates over SSE, and works across localhost, LAN Wi-Fi (`192.168.x.x`), Cloudflare Tunnel, and ngrok.
+- **Static Browser Mode (`Browser Local`)** — hosted on **GitHub Pages** or opened directly via `index.html`: automatically detects no API server within ~1.5s, switches seamlessly to `IndexedDB + localStorage` with zero errors or polling spam, and preserves every single edit across refreshes.
 
-- `index.html` — Frontend UI (uses relative `./api/*` paths when served, or falls back to `IndexedDB + localStorage` when opened standalone).
-- `server.js` — Zero-dependency Node.js server (`node:http`, binds to `0.0.0.0`, full CORS + PNA, SSE real-time sync, atomic writes, rolling backups).
-- `server.py` — Zero-dependency Python 3 server (`ThreadingHTTPServer`, identical REST API & data schema).
-- `package.json` — Standard Node.js manifest (`npm start` works out of the box; zero external packages needed).
-- `start.bat` — One-click Windows launcher (auto-creates `data/`, prints Local + LAN IP URLs, checks Node.js / Python 3 and optional dependencies, offers `winget` Node.js LTS install if missing, or opens standalone `index.html`).
-- `start.sh` — One-click macOS/Linux launcher.
-- `data/journal-data.json` — Auto-created on first run (if a legacy `./data.json` sits in the root folder, it is auto-imported on first run). Up to 25 rolling backups are saved in `data/backups/`.
+## Project Structure
 
-## Step-by-Step Setup
+- `index.html` — Root entry point (works directly on GitHub Pages with no build step, and uses relative `./api/*` paths when served).
+- `.nojekyll` — Tells GitHub Pages to serve files directly without Jekyll processing.
+- `vercel.json` / `.vercelignore` — Configures Vercel to deploy `index.html` as a pure static site (prevents `FUNCTION_INVOCATION_FAILED` from `server.js`).
+- `server.js` — Zero-dependency Node.js server (`0.0.0.0`, full CORS + Private Network Access, SSE live sync, atomic writes, rolling backups).
+- `server.py` — Zero-dependency Python 3 server (identical REST API and `./data.json` schema).
+- `package.json` — Standard Node.js manifest (`npm start` works out of the box; zero external packages required).
+- `start.bat` / `start.sh` — One-click launchers (Windows / macOS / Linux).
+- `data.json` — Auto-created on first run in Server Mode (listed in `.gitignore` so private trades aren't accidentally committed to public GitHub repos).
 
-### Option A: Host it on **your** PC (share live with friends / other devices)
-1. **Windows:** Double-click `start.bat` (or run `start.bat 9000` for a custom port).
-   - **macOS / Linux:** Run `./start.sh` (first time: `chmod +x start.sh`).
-   - **Alternative:** `npm start` or `node server.js` or `python server.py`.
-2. The terminal prints both:
-   - **Local URL:** `http://localhost:8787` (opened automatically by `start.bat`)
-   - **LAN / Wi-Fi URL:** `http://192.168.x.x:8787` (also copyable inside **Sync & Host** in the app)
-3. **Share on the same Wi-Fi / LAN:** Send the `http://192.168.x.x:8787` URL to any phone, tablet, or PC on your network.
-   - If Windows Firewall prompts, allow access on **Private networks**.
-4. **Share over the Internet (tunnel):** Keep `start.bat` running, then open a second terminal and run either:
-   - **Cloudflare Tunnel (no account needed):** `cloudflared tunnel --url http://localhost:8787`
-   - **ngrok:** `ngrok http 8787`
-   - Share the generated `https://...` URL — all connected users edit and sync the exact same live file.
+## (1) Run as Local Shared Server (`start.bat`)
 
-### Option B: Share the folder so **others** host it on **their** PC
-1. Zip this folder:
-   - **Clean template:** exclude the `data/` folder so they start fresh (it auto-creates on first run).
-   - **Pre-loaded copy:** include `data/` (or drop a `data.json` export in the root folder).
-2. They extract the zip anywhere and double-click `start.bat` (Windows) or run `./start.sh` (macOS/Linux).
-3. Missing `data/` and `data/backups/` folders and `data/journal-data.json` are created automatically — zero database setup, zero hardcoded paths.
+1. **Windows:** Double-click `start.bat` (or pass a custom port: `start.bat 9000`).
+   - **macOS / Linux:** Run `./start.sh` (`chmod +x start.sh` once).
+   - **Manual:** `npm start`, `node server.js`, or `python server.py`.
+2. `start.bat` automatically creates `./data/backups/`, detects Node.js or Python 3 (and installs packages only if dependencies exist), auto-creates `./data.json`, opens the browser, and prints both:
+   - **Local URL:** `http://localhost:8787`
+   - **LAN / Wi-Fi URL:** `http://192.168.x.x:8787` (also copyable inside **Shared Server** pill in the app)
+3. **Share on the same Wi-Fi:** Send the `http://192.168.x.x:8787` URL to any phone/tablet/PC. Allow **Private networks** if Windows Firewall prompts.
+4. **Share over the Internet:** Keep `start.bat` running, then open a second terminal:
+   - Cloudflare Tunnel: `cloudflared tunnel --url http://localhost:8787`
+   - ngrok: `ngrok http 8787`
+5. **Share folder for others to self-host:** Zip this folder (omit `data.json` and `data/` for a clean copy, or include `data.json` to share your current data).
 
-## REST API Endpoints (Relative `./api/*`)
+## (2) Deploy Directly to GitHub Pages
 
-| Method & Path | Description |
+1. Upload/push all root files (`index.html`, `.nojekyll`, `README.md`, `server.js`, `server.py`, `start.bat`, `start.sh`, `package.json`, `.gitignore`) to your GitHub repository.
+2. Go to **Repository → Settings → Pages**.
+3. Under **Build and deployment → Source**, choose **Deploy from a branch**.
+4. Select branch **`main`** and folder **`/ (root)`**, then click **Save**.
+5. Wait ~30–60 seconds and open your GitHub Pages URL (`https://<username>.github.io/<repo>/`).
+6. The status pill automatically shows **`Browser Local`** — every user gets full creator editing, auto-saved to their own browser.
+
+## Transfer Data Between Localhost & GitHub Pages
+
+- Click **Export JSON** (or **Export CSV**) to save a backup file.
+- Open the target site (Local Server or GitHub Pages) and click **Import / Merge** (or drag & drop the file anywhere on the page).
+- Choose **Merge with Existing (Safe)** to combine without losing existing data, or **Replace Existing Data** to overwrite.
+
+## REST API Endpoints (Server Mode, relative `./api/*`)
+
+| Endpoint | Purpose |
 | --- | --- |
-| `GET /api/health` | Server status, engine, revision, client count, backup count, detected `lanUrls` |
-| `GET /api/data` | Load full shared workspace JSON |
-| `PUT /api/data` / `POST /api/data` | Save/replace workspace JSON (optimistic revision check returns `409` on concurrent conflict unless `force: true`) |
-| `PATCH /api/data` | Partial update (merges `settings` and `dailyNotes` without wiping omitted fields) |
-| `DELETE /api/data` | Clear/reset workspace to `0.00` (auto-saves a backup snapshot first) |
-| `POST /api/data/merge` | Atomic server-side non-destructive merge (`entries`, `dailyNotes`, `journal.tabs`, optional `settings`, duplicate skipping) |
-| `GET /api/entries` / `POST /api/entries` | List or create individual trade entries |
-| `PUT/PATCH /api/entries/:id` / `DELETE /api/entries/:id` | Update or delete a single trade entry |
-| `PUT/POST /api/daily-notes/:date` / `DELETE /api/daily-notes/:date` | Save or delete a single `YYYY-MM-DD` reflection |
-| `GET /api/events` | Real-time Server-Sent Events (SSE) stream notifying all clients on changes (with automatic polling fallback) |
-| `GET /api/export/json` / `GET /api/export/csv` | Direct JSON or CSV export downloads |
-| `GET /api/backups` / `GET /api/backup/download` / `POST /api/backups/restore` | List, download, or restore rolling backups |
-
-## Creator Control & Data Import/Merge
-- Zero read-only modes, login walls, or owner locks — every user can edit, customize, create, duplicate, reorder, and delete everything.
-- Click **Customize** (or **Edit Mode**, or double-click any header/KPI label) to edit trader name, pair, dashboard title, custom account badge text, currency symbol, starting balance, subtitles, and optional count offsets.
-- Click **Import / Merge** (or drag & drop a `.json`, `.csv`, `.tsv`, or `.txt` file anywhere onto the page) to paste or upload external data with a live preview, **Merge** (safe default, duplicate skipping on, uses atomic `POST ./api/data/merge` when connected), or **Replace** mode.
-
-## Environment Variables
-
-| Variable | Default | Description |
-| --- | --- | --- |
-| `HOST` | `0.0.0.0` | Network interface to bind |
-| `PORT` | `8787` | Preferred port (auto-increments if busy) |
+| `GET /api/health` | Health probe (~1.5s auto-detect), storage filename, revision, connected clients, `lanUrls` |
+| `GET /api/data` | Load shared `./data.json` |
+| `PUT / POST /api/data` | Save/replace (`409` on concurrent revision conflict unless `force: true`) |
+| `PATCH /api/data` | Partial update (`settings`, `dailyNotes`, `entries`, `journal`) |
+| `DELETE /api/data` | Reset workspace to `0.00` (auto-backup created first) |
+| `POST /api/data/merge` | Atomic server-side non-destructive merge |
+| `GET / POST /api/entries` | List or create trade entries |
+| `PUT / PATCH / DELETE /api/entries/:id` | Update or delete a single trade entry |
+| `PUT / POST / DELETE /api/daily-notes/:date` | Save or delete a single `YYYY-MM-DD` reflection |
+| `GET /api/events` | SSE live push stream for all connected clients |
+| `GET /api/export/json` / `GET /api/export/csv` | Direct JSON / CSV download |
+| `GET /api/backups` / `GET /api/backup/download` / `POST /api/backups/restore` | Rolling backups |

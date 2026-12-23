@@ -29,7 +29,7 @@ if defined LAN_IP (
   echo   LAN / Wi-Fi : ^(no active LAN IPv4 detected^)
 )
 echo   Bind Host   : %HOST%:%PORT%
-echo   Data Store  : .\data\journal-data.json ^(auto-created^)
+echo   Data Store  : .\data.json ^(auto-created^)
 echo.
 
 :try_node
