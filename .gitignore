@@ -1,0 +1,11 @@
+# Rolling server backups & atomic write temp files
+data/backups/
+data/.tmp-*
+data/*.corrupted-*.json
+
+# Optional dependencies / OS files
+node_modules/
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

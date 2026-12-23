@@ -1,0 +1,15 @@
+{
+  "name": "portable-trading-journal-server",
+  "version": "2.0.0",
+  "description": "100% portable, zero-dependency local sync server and creator-unlocked trading journal.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "start:open": "node server.js --open"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {}
+}
