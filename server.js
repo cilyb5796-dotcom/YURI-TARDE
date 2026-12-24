@@ -237,7 +237,7 @@ function sanitizeSettings(raw, fallback) {
     slTpSubtitle: raw.slTpSubtitle !== undefined ? String(raw.slTpSubtitle) : base.slTpSubtitle,
     beSubtitleOverride: raw.beSubtitleOverride !== undefined ? String(raw.beSubtitleOverride) : '',
     autoSignOutcomes: typeof raw.autoSignOutcomes === 'boolean' ? raw.autoSignOutcomes : true,
-    uiStyle: ['christmas', 'angkor'].includes(String(raw.uiStyle || '').trim().toLowerCase()) ? String(raw.uiStyle).trim().toLowerCase() : 'obsidian',
+    uiStyle: ['christmas', 'angkor', 'cyber'].includes(String(raw.uiStyle || '').trim().toLowerCase()) ? String(raw.uiStyle).trim().toLowerCase() : 'obsidian',
     snowEnabled: typeof raw.snowEnabled === 'boolean' ? raw.snowEnabled : true,
     countOffsets: {
       tp: toInt(offRaw.tp),
