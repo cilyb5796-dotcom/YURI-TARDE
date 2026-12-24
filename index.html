@@ -90,6 +90,7 @@
       -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
       scroll-behavior: smooth;
+      overscroll-behavior-y: contain;
       overflow-x: clip;
     }
 
@@ -100,6 +101,121 @@
       background: var(--bg-void);
       line-height: 1.5;
       overflow-x: clip;
+      overscroll-behavior-y: contain;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* ============ SMOOTH SCROLL, TOUCH RIPPLE, REVEAL & SWIPE ============ */
+    button, .cal-day, .theme-card, .journal-tab, .filter-pill, .chart-mode-btn, .mode-card, label {
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .table-wrap, .inspector-list, .drawer-body, .modal-panel, .preview-table-wrap, .journal-textarea {
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      overscroll-behavior: contain;
+    }
+    button:active, .journal-tab:active, .filter-pill:active, .chart-mode-btn:active, .mode-card:active, .theme-card:active {
+      scale: 0.96;
+      transition: scale 0.1s ease;
+    }
+    .cal-day:active {
+      scale: 0.94;
+      transition: scale 0.1s ease;
+    }
+
+    /* Top Smooth Scroll Progress Bar */
+    .scroll-progress-bar {
+      position: fixed; top: 0; left: 0; right: 0; height: 3px;
+      z-index: 220; pointer-events: none;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--gold) 0%, var(--mint) 55%, var(--ice) 100%);
+      box-shadow: 0 0 12px var(--glow-color);
+      will-change: transform;
+    }
+
+    /* Subtle GPU Scroll Parallax on Background Layers (uses `translate` so animations never collide) */
+    .bg-effects {
+      translate: 0 calc(var(--scroll-p, 0) * -42px);
+      transition: translate 0.18s ease-out;
+    }
+    .cosmos-mesh {
+      translate: 0 calc(var(--scroll-p, 0) * -22px);
+      transition: translate 0.2s ease-out;
+    }
+    html[data-theme="angkor"] .angkor-temple {
+      translate: 0 calc(var(--scroll-p, 0) * -14px);
+      transition: translate 0.2s ease-out;
+    }
+
+    /* Smooth Scroll Reveal */
+    .reveal-init {
+      opacity: 0;
+      translate: 0 28px;
+      scale: 0.985;
+      transition: opacity 0.65s var(--ease-spring), translate 0.68s var(--ease-spring), scale 0.68s var(--ease-spring);
+      will-change: opacity, translate, scale;
+    }
+    .reveal-init.is-revealed,
+    .reveal-init:focus-within {
+      opacity: 1;
+      translate: 0 0;
+      scale: 1;
+    }
+
+    /* Tactile Touch / Pointer Halo Ring */
+    .touch-halo {
+      position: fixed; z-index: 245; pointer-events: none;
+      width: 18px; height: 18px; margin-left: -9px; margin-top: -9px;
+      border-radius: 50%;
+      border: 1.8px solid var(--gold);
+      background: radial-gradient(circle, var(--glow-color) 0%, transparent 72%);
+      box-shadow: 0 0 16px var(--glow-color);
+      animation: touchHaloExpand 0.52s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes touchHaloExpand {
+      0%   { transform: scale(0.45); opacity: 0.9; }
+      100% { transform: scale(3.6); opacity: 0; }
+    }
+
+    /* Calendar Swipe Month Transitions */
+    .cal-grid.cal-slide-next { animation: calSlideNext 0.34s var(--ease-spring); }
+    .cal-grid.cal-slide-prev { animation: calSlidePrev 0.34s var(--ease-spring); }
+    @keyframes calSlideNext {
+      from { opacity: 0.35; translate: 24px 0; }
+      to   { opacity: 1; translate: 0 0; }
+    }
+    @keyframes calSlidePrev {
+      from { opacity: 0.35; translate: -24px 0; }
+      to   { opacity: 1; translate: 0 0; }
+    }
+
+    /* Floating Glass Scroll-to-Top Capsule */
+    .scroll-top-btn {
+      position: fixed; right: 20px; bottom: 22px; z-index: 140;
+      width: 44px; height: 44px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: var(--gold);
+      background: var(--glass-face-strong);
+      backdrop-filter: blur(var(--blur-amount)) saturate(170%);
+      -webkit-backdrop-filter: blur(var(--blur-amount)) saturate(170%);
+      border: 1px solid var(--glow-color);
+      box-shadow: var(--lens-top), 0 10px 28px rgba(0, 0, 0, 0.48), 0 0 20px var(--glow-color);
+      opacity: 0; pointer-events: none;
+      translate: 0 18px; scale: 0.9;
+      transition: opacity 0.28s var(--ease-spring), translate 0.32s var(--ease-spring), scale 0.24s var(--ease-spring), box-shadow 0.2s ease;
+    }
+    .scroll-top-btn.visible {
+      opacity: 1; pointer-events: auto;
+      translate: 0 0; scale: 1;
+    }
+    .scroll-top-btn:hover {
+      translate: 0 -4px; scale: 1.07;
+      box-shadow: var(--lens-top), 0 14px 34px rgba(0, 0, 0, 0.54), 0 0 28px var(--glow-color);
+    }
+    @media (max-width: 600px) {
+      .scroll-top-btn { right: 14px; bottom: 74px; width: 42px; height: 42px; }
     }
 
     /* ============ ATMOSPHERIC 2027 LIQUID MESH + TACTILE GRAIN ============ */
@@ -205,14 +321,16 @@
     html:not([data-snow="off"]) .app-shell > .glass-card { animation-name: floatBoxSoft, glowPulse; animation-duration: 5.4s, 6.5s; }
     html:not([data-snow="off"]) .app-shell > .glass-card:nth-of-type(even) { animation-delay: -2.1s; }
     .glass-card:focus-within { animation-play-state: paused !important; }
-    .glass-card:hover {
-      border-color: var(--glow-color);
-      box-shadow: var(--lens-top), 0 0 32px var(--glow-color), 0 18px 46px rgba(0, 0, 0, 0.5);
-      translate: 0 -6px;
-      scale: 1.008;
+    @media (hover: hover) and (pointer: fine) {
+      .glass-card:hover {
+        border-color: var(--glow-color);
+        box-shadow: var(--lens-top), 0 0 32px var(--glow-color), 0 18px 46px rgba(0, 0, 0, 0.5);
+        translate: 0 -6px;
+        scale: 1.008;
+      }
+      .app-shell > .glass-card:hover { translate: 0 -4px; scale: 1.004; }
+      .kpi-card:hover { translate: 0 -10px; scale: 1.022; }
     }
-    .app-shell > .glass-card:hover { translate: 0 -4px; scale: 1.004; }
-    .kpi-card:hover { translate: 0 -10px; scale: 1.022; }
 
     /* Continuous floating animation on images & card visuals */
     img {
@@ -231,13 +349,15 @@
     html:not([data-snow="off"]) .kpi-card:nth-child(2n) .kpi-glyph,
     html:not([data-snow="off"]) .kpi-card:nth-child(2n) .kpi-ring-wrap { animation-delay: -1.8s; }
     html:not([data-snow="off"]) .kpi-card:nth-child(3n) .kpi-glyph { animation-delay: -3.1s; }
-    img:hover,
-    .kpi-card:hover .kpi-glyph,
-    .kpi-card:hover .kpi-spark,
-    .kpi-card:hover .kpi-ring-wrap {
-      scale: 1.06;
-      rotate: 1.5deg;
-      filter: drop-shadow(0 0 16px var(--glow-color));
+    @media (hover: hover) and (pointer: fine) {
+      img:hover,
+      .kpi-card:hover .kpi-glyph,
+      .kpi-card:hover .kpi-spark,
+      .kpi-card:hover .kpi-ring-wrap {
+        scale: 1.06;
+        rotate: 1.5deg;
+        filter: drop-shadow(0 0 16px var(--glow-color));
+      }
     }
 
     /* 3 Glowing Drifting Background Orbs (All Styles) */
@@ -706,7 +826,7 @@
     .svg-chart-wrap { width: 100%; height: 100%; position: relative; }
     .svg-chart-wrap svg { width: 100%; height: 100%; display: block; overflow: visible; }
     .chart-empty-overlay { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
-    .chart-empty-badge { display: inline-flex; align-items: center; gap: 9px; padding: 9px 18px; border-radius: var(--r-pill); background: rgba(10,11,16,0.88); border: 1px dashed rgba(231,201,130,0.34); backdrop-filter: blur(12px); font-size: 0.82rem; font-weight: 500; color: var(--ink-2); box-shadow: 0 12px 32px rgba(0,0,0,0.5); }
+    .chart-empty-badge { display: inline-flex; align-items: center; gap: 9px; padding: 9px 18px; border-radius: var(--r-pill); background: rgba(10,11,16,0.88); border: 1px dashed rgba(231,201,130,0.34); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: 0.82rem; font-weight: 500; color: var(--ink-2); box-shadow: 0 12px 32px rgba(0,0,0,0.5); }
 
     /* ============ TABLE ============ */
     .table-header-pad { padding: 22px 18px 16px; margin-bottom: 0; }
@@ -831,7 +951,7 @@
     .form-error { font-size: 0.76rem; color: #ff9eaa; min-height: 15px; }
     .drawer-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 4px; flex-wrap: wrap; }
 
-    .modal-backdrop { position: fixed; inset: 0; z-index: 165; background: rgba(2,3,6,0.78); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 0.2s var(--ease-spring); }
+    .modal-backdrop { position: fixed; inset: 0; z-index: 165; background: rgba(2,3,6,0.78); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; padding: 16px; opacity: 0; pointer-events: none; transition: opacity 0.2s var(--ease-spring); }
     .modal-backdrop.open { opacity: 1; pointer-events: auto; }
     .modal-panel { width: 100%; max-width: 440px; border-radius: 24px; background: linear-gradient(165deg, rgba(18,19,26,0.98) 0%, rgba(9,10,14,0.99) 100%); border: 1px solid rgba(255,255,255,0.14); box-shadow: var(--lens-top), 0 32px 80px rgba(0,0,0,0.8); padding: 26px; max-height: calc(100vh - 32px); overflow-y: auto; }
     .sync-modal-panel { max-width: 560px; }
@@ -883,7 +1003,7 @@
     .import-warnings { max-height: 92px; overflow-y: auto; font-size: 0.71rem; color: #fde6aa; background: rgba(245,190,88,0.07); border: 1px solid rgba(245,190,88,0.28); border-radius: 10px; padding: 8px 11px; line-height: 1.45; }
 
     /* Tooltip & Toast */
-    .floating-tooltip { position: fixed; z-index: 180; max-width: 270px; padding: 12px 14px; border-radius: 16px; background: rgba(11,12,17,0.97); backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 20px 46px rgba(0,0,0,0.7); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity 0.12s ease, transform 0.12s ease; font-size: 0.78rem; line-height: 1.45; }
+    .floating-tooltip { position: fixed; z-index: 180; max-width: 270px; padding: 12px 14px; border-radius: 16px; background: rgba(11,12,17,0.97); backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px); border: 1px solid rgba(255,255,255,0.15); box-shadow: 0 20px 46px rgba(0,0,0,0.7); pointer-events: none; opacity: 0; transform: translateY(4px); transition: opacity 0.12s ease, transform 0.12s ease; font-size: 0.78rem; line-height: 1.45; }
     .floating-tooltip.visible { opacity: 1; transform: translateY(0); }
     .tt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 5px; }
     .tt-date { font-weight: 600; }
@@ -906,7 +1026,9 @@
     .delay-4 { animation-delay: 0.2s; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-      .bg-effects, .obsidian-scene, .obsidian-particles, .christmas-snow, .christmas-stars, .xmas-mist, .angkor-particles, .angkor-rays, .angkor-mist, .angkor-birds, .cyber-particles, .xmas-burst-particle { display: none !important; }
+      html { scroll-behavior: auto !important; }
+      .bg-effects, .obsidian-scene, .obsidian-particles, .christmas-snow, .christmas-stars, .xmas-mist, .angkor-particles, .angkor-rays, .angkor-mist, .angkor-birds, .cyber-particles, .xmas-burst-particle, .touch-halo { display: none !important; }
+      .reveal-init { opacity: 1 !important; translate: 0 0 !important; scale: 1 !important; }
     }
 
     /* ============ OBSIDIAN GOLD ANIMATED BACKGROUND (Default) ============ */
@@ -919,33 +1041,12 @@
     html:not([data-theme]):not([data-snow="off"]) .obsidian-particles,
     html[data-theme="obsidian"][data-snow="on"] .obsidian-particles { display: block; }
 
-    .obs-orb {
-      position: absolute; border-radius: 50%; filter: blur(42px); will-change: transform, opacity;
-    }
-    .obs-orb-gold {
-      top: 10%; left: 6%; width: min(38vw, 380px); height: min(38vw, 380px);
-      background: radial-gradient(circle, rgba(231, 201, 130, 0.24) 0%, rgba(199, 159, 78, 0.08) 48%, transparent 74%);
-      animation: obsOrbFloatA 17s ease-in-out infinite alternate;
-    }
-    .obs-orb-mint {
-      bottom: 6%; right: 6%; width: min(36vw, 360px); height: min(36vw, 360px);
-      background: radial-gradient(circle, rgba(44, 229, 155, 0.19) 0%, rgba(92, 225, 214, 0.07) 52%, transparent 76%);
-      animation: obsOrbFloatB 20s ease-in-out infinite alternate;
-    }
-    @keyframes obsOrbFloatA {
-      0%   { transform: translate3d(0, 0, 0) scale(0.92); opacity: 0.72; }
-      50%  { transform: translate3d(18vw, 10vh, 0) scale(1.12); opacity: 1; }
-      100% { transform: translate3d(8vw, 24vh, 0) scale(0.98); opacity: 0.78; }
-    }
-    @keyframes obsOrbFloatB {
-      0%   { transform: translate3d(0, 0, 0) scale(0.94); opacity: 0.68; }
-      50%  { transform: translate3d(-16vw, -12vh, 0) scale(1.14); opacity: 1; }
-      100% { transform: translate3d(-6vw, -22vh, 0) scale(0.96); opacity: 0.74; }
-    }
+    /* Sweeping vault light beams (shared .bg-effects already provides the 3 glowing orbs) */
     .obs-beam {
       position: absolute; top: -30%; width: 22vw; min-width: 180px; height: 165vh;
       background: linear-gradient(90deg, transparent 0%, rgba(231, 201, 130, 0.08) 46%, rgba(44, 229, 155, 0.05) 56%, transparent 100%);
       transform: rotate(22deg) translateX(-45vw);
+      will-change: transform, opacity;
       animation: obsBeamSweep 14s ease-in-out infinite;
     }
     .obs-beam-2 {
@@ -1464,6 +1565,7 @@
       border-color: rgba(243, 210, 122, 0.56);
       --edge-color: rgba(243, 210, 122, 0.86);
       --face-glow: rgba(243, 210, 122, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.2), 0 0 36px rgba(243, 210, 122, 0.12), 0 20px 48px rgba(1, 10, 7, 0.54);
     }
     html[data-theme="christmas"][data-snow="on"] .kpi-balance {
       animation: floatBox var(--float-speed) ease-in-out infinite, frostGlassSweep 9.5s ease-in-out infinite, goldHearth 4.4s ease-in-out infinite;
@@ -1476,6 +1578,7 @@
       border-color: rgba(47, 212, 143, 0.52);
       --edge-color: rgba(47, 212, 143, 0.8);
       --face-glow: rgba(47, 212, 143, 0.11);
+      box-shadow: inset 0 1px 0 rgba(215, 255, 238, 0.16), 0 0 34px rgba(47, 212, 143, 0.12), 0 20px 48px rgba(1, 10, 7, 0.54);
     }
     html[data-theme="christmas"][data-snow="on"] .kpi-profit {
       animation: floatBox var(--float-speed) ease-in-out -1.5s infinite, frostGlassSweep 9.5s ease-in-out -2.4s infinite, mintHearth 4.8s ease-in-out infinite;
@@ -1488,6 +1591,7 @@
       border-color: rgba(232, 71, 92, 0.62);
       --edge-color: rgba(232, 71, 92, 0.86);
       --face-glow: rgba(232, 71, 92, 0.13);
+      box-shadow: inset 0 1px 0 rgba(255, 224, 230, 0.16), 0 0 34px rgba(232, 71, 92, 0.14), 0 20px 48px rgba(1, 10, 7, 0.54);
     }
     html[data-theme="christmas"][data-snow="on"] .kpi-profit.is-negative {
       animation: floatBox var(--float-speed) ease-in-out -1.5s infinite, frostGlassSweep 9.5s ease-in-out -2.4s infinite, crimsonHearth 4.2s ease-in-out infinite;
@@ -1510,6 +1614,7 @@
       border-color: rgba(132, 220, 255, 0.46);
       --edge-color: rgba(132, 220, 255, 0.78);
       --face-glow: rgba(132, 220, 255, 0.11);
+      box-shadow: inset 0 1px 0 rgba(215, 245, 255, 0.16), 0 0 34px rgba(132, 220, 255, 0.1), 0 20px 48px rgba(1, 10, 7, 0.54);
     }
     html[data-theme="christmas"][data-snow="on"] .kpi-be {
       animation: floatBox var(--float-speed) ease-in-out -3.6s infinite, frostGlassSweep 9.5s ease-in-out -7.2s infinite, frostHearth 5.1s ease-in-out infinite;
@@ -1955,6 +2060,7 @@
       border-color: rgba(245, 201, 107, 0.6);
       --edge-color: rgba(245, 201, 107, 0.88);
       --face-glow: rgba(245, 201, 107, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 234, 178, 0.22), 0 0 38px rgba(245, 186, 78, 0.14), 0 20px 48px rgba(6, 2, 1, 0.56);
     }
     html[data-theme="angkor"][data-snow="on"] .kpi-balance {
       animation: floatBox var(--float-speed) ease-in-out infinite, frostGlassSweep 9.5s ease-in-out infinite, angkorGoldHearth 4.4s ease-in-out infinite;
@@ -1967,6 +2073,7 @@
       border-color: rgba(52, 214, 159, 0.5);
       --edge-color: rgba(52, 214, 159, 0.8);
       --face-glow: rgba(52, 214, 159, 0.11);
+      box-shadow: inset 0 1px 0 rgba(215, 255, 238, 0.16), 0 0 34px rgba(52, 214, 159, 0.12), 0 20px 48px rgba(6, 2, 1, 0.56);
     }
     html[data-theme="angkor"][data-snow="on"] .kpi-profit {
       animation: floatBox var(--float-speed) ease-in-out -1.5s infinite, frostGlassSweep 9.5s ease-in-out -2.4s infinite, mintHearth 4.8s ease-in-out infinite;
@@ -1975,6 +2082,7 @@
       border-color: rgba(255, 107, 87, 0.6);
       --edge-color: rgba(255, 107, 87, 0.86);
       --face-glow: rgba(255, 107, 87, 0.13);
+      box-shadow: inset 0 1px 0 rgba(255, 224, 230, 0.16), 0 0 34px rgba(255, 107, 87, 0.14), 0 20px 48px rgba(6, 2, 1, 0.56);
     }
     html[data-theme="angkor"][data-snow="on"] .kpi-profit.is-negative {
       animation: floatBox var(--float-speed) ease-in-out -1.5s infinite, frostGlassSweep 9.5s ease-in-out -2.4s infinite, crimsonHearth 4.2s ease-in-out infinite;
@@ -1993,6 +2101,7 @@
       border-color: rgba(107, 213, 232, 0.46);
       --edge-color: rgba(107, 213, 232, 0.78);
       --face-glow: rgba(107, 213, 232, 0.11);
+      box-shadow: inset 0 1px 0 rgba(215, 245, 255, 0.16), 0 0 34px rgba(107, 213, 232, 0.1), 0 20px 48px rgba(6, 2, 1, 0.56);
     }
     html[data-theme="angkor"][data-snow="on"] .kpi-be {
       animation: floatBox var(--float-speed) ease-in-out -3.6s infinite, frostGlassSweep 9.5s ease-in-out -7.2s infinite, frostHearth 5.1s ease-in-out infinite;
@@ -2215,10 +2324,22 @@
       background: linear-gradient(135deg, #38bdf8, #a855f7);
       border-color: rgba(255, 255, 255, 0.34);
     }
-    html[data-theme="cyber"] .kpi-balance { --edge-color: rgba(56, 189, 248, 0.85); --face-glow: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.56); }
-    html[data-theme="cyber"] .kpi-profit  { --edge-color: rgba(52, 211, 153, 0.82); --face-glow: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.52); }
+    html[data-theme="cyber"] .kpi-balance { --edge-color: rgba(56, 189, 248, 0.85); --face-glow: rgba(56, 189, 248, 0.16); border-color: rgba(56, 189, 248, 0.56); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2), 0 0 36px rgba(56, 189, 248, 0.18), 0 18px 46px rgba(2, 6, 23, 0.54); }
+    html[data-theme="cyber"] .kpi-profit  { --edge-color: rgba(52, 211, 153, 0.82); --face-glow: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.52); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 34px rgba(52, 211, 153, 0.16), 0 18px 46px rgba(2, 6, 23, 0.54); }
+    html[data-theme="cyber"] .kpi-profit.is-negative { --edge-color: rgba(236, 72, 153, 0.88); --face-glow: rgba(236, 72, 153, 0.18); border-color: rgba(236, 72, 153, 0.62); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 36px rgba(236, 72, 153, 0.2), 0 18px 46px rgba(2, 6, 23, 0.54); }
     html[data-theme="cyber"] .kpi-exec    { --edge-color: rgba(236, 72, 153, 0.82); --face-glow: rgba(236, 72, 153, 0.14); border-color: rgba(236, 72, 153, 0.44); }
-    html[data-theme="cyber"] .kpi-be      { --edge-color: rgba(168, 85, 247, 0.86); --face-glow: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.56); }
+    html[data-theme="cyber"] .kpi-exec .g-steel { color: #fbcfe8; background: linear-gradient(145deg, rgba(236, 72, 153, 0.28), rgba(168, 85, 247, 0.1)); border-color: rgba(236, 72, 153, 0.42); }
+    html[data-theme="cyber"] .kpi-be      { --edge-color: rgba(168, 85, 247, 0.86); --face-glow: rgba(168, 85, 247, 0.16); border-color: rgba(168, 85, 247, 0.56); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 0 36px rgba(168, 85, 247, 0.18), 0 18px 46px rgba(2, 6, 23, 0.54); }
+    html[data-theme="cyber"] ::-webkit-scrollbar-thumb { background: rgba(56, 189, 248, 0.28); }
+    html[data-theme="cyber"] ::-webkit-scrollbar-thumb:hover { background: rgba(168, 85, 247, 0.5); }
+    html[data-theme="cyber"] .btn-edit-mode { background: rgba(56, 189, 248, 0.08); border-color: rgba(56, 189, 248, 0.28); }
+    html[data-theme="cyber"] .btn-edit-mode:hover { background: rgba(168, 85, 247, 0.18); border-color: rgba(56, 189, 248, 0.62); }
+    html[data-theme="cyber"] .inline-edit-input { background: rgba(11, 15, 25, 0.96); }
+    html[data-theme="cyber"] .drop-overlay { background: rgba(11, 15, 25, 0.86); }
+    html[data-theme="cyber"] .chart-empty-badge { background: rgba(15, 23, 42, 0.9); border-color: rgba(56, 189, 248, 0.45); }
+    html[data-theme="cyber"] .edit-banner { background: linear-gradient(95deg, rgba(56, 189, 248, 0.18), rgba(168, 85, 247, 0.16), rgba(236, 72, 153, 0.12)); border-color: rgba(56, 189, 248, 0.46); }
+    html[data-theme="cyber"] .cal-day.is-today { box-shadow: inset 0 0 0 1.2px rgba(56, 189, 248, 0.82), 0 0 18px rgba(56, 189, 248, 0.24); }
+    html[data-theme="cyber"] .cal-day.status-TP { background: linear-gradient(155deg, rgba(52, 211, 153, 0.22), rgba(6, 78, 59, 0.26)); border-color: rgba(52, 211, 153, 0.5); }
     html[data-theme="cyber"] .r-gold  { background: linear-gradient(90deg, #0284c7, #38bdf8, #a855f7); }
     html[data-theme="cyber"] .r-coral { background: linear-gradient(90deg, #be185d, #ec4899, #f472b6); }
     html[data-theme="cyber"] .r-ice   { background: linear-gradient(90deg, #7e22ce, #a855f7, #d8b4fe); }
@@ -2240,6 +2361,7 @@
   </style>
 </head>
 <body>
+  <div class="scroll-progress-bar" id="scrollProgressBar" aria-hidden="true"></div>
   <div class="cosmos" aria-hidden="true">
     <div class="bg-effects">
       <div class="bg-orb orb-1"></div>
@@ -2250,8 +2372,6 @@
     <div class="cosmos-grid"></div>
     <div class="cosmos-grain"></div>
     <div class="obsidian-scene">
-      <div class="obs-orb obs-orb-gold"></div>
-      <div class="obs-orb obs-orb-mint"></div>
       <div class="obs-beam"></div>
       <div class="obs-beam obs-beam-2"></div>
     </div>
@@ -3207,7 +3327,10 @@
     </div>
   </div>
 
-  <!-- ============ TOOLTIP & TOAST ============ -->
+  <!-- ============ SCROLL TO TOP, TOOLTIP & TOAST ============ -->
+  <button type="button" class="scroll-top-btn" id="scrollTopBtn" aria-label="Scroll to top" title="Back to top">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="18 15 12 9 6 15"/></svg>
+  </button>
   <div class="floating-tooltip" id="floatingTooltip" role="tooltip" aria-hidden="true"></div>
   <div class="toast" id="toast" role="status" aria-live="polite">
     <span id="toastText"></span>
@@ -6693,6 +6816,150 @@
           const y = ev.clientY || (window.innerHeight / 2);
           spawnThemeBurst(x, y, 7, activeTheme);
         }, { passive: true });
+
+        setupSmoothScrollAndTouch();
+      }
+
+      function setupSmoothScrollAndTouch() {
+        const reduceMotion = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // 1. Scroll progress bar, parallax depth & scroll-to-top button (rAF throttled, passive)
+        const bar = document.getElementById('scrollProgressBar');
+        const topBtn = document.getElementById('scrollTopBtn');
+        let scrollRaf = 0;
+        const updateScrollFx = () => {
+          scrollRaf = 0;
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          const y = Math.max(0, window.scrollY || window.pageYOffset || 0);
+          const progress = Math.min(1, y / maxScroll);
+          if (bar) bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+          if (!reduceMotion()) document.documentElement.style.setProperty('--scroll-p', progress.toFixed(4));
+          if (topBtn) topBtn.classList.toggle('visible', y > 320);
+        };
+        window.addEventListener('scroll', () => {
+          if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScrollFx);
+        }, { passive: true });
+        updateScrollFx();
+
+        if (topBtn) {
+          topBtn.addEventListener('click', () => {
+            window.scrollTo({ top: 0, behavior: reduceMotion() ? 'auto' : 'smooth' });
+          });
+        }
+
+        // 2. Smooth scroll-linked reveal for below-the-fold cards (auto-cleans classes so :hover stays native)
+        if (!reduceMotion() && typeof IntersectionObserver === 'function') {
+          const targets = document.querySelectorAll('.app-shell > .glass-card, .kpi-grid > .kpi-card, .workspace-grid > .glass-card');
+          const revealEl = (el) => {
+            el.classList.add('is-revealed');
+            setTimeout(() => { el.classList.remove('reveal-init', 'is-revealed'); }, 740);
+          };
+          const obs = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+              if (!entry.isIntersecting) continue;
+              revealEl(entry.target);
+              obs.unobserve(entry.target);
+            }
+          }, { threshold: 0.01, rootMargin: '0px 0px 40px 0px' });
+          const vh = window.innerHeight || 900;
+          targets.forEach((el) => {
+            const rect = el.getBoundingClientRect();
+            if (rect.top < vh * 0.94) return;
+            el.classList.add('reveal-init');
+            obs.observe(el);
+          });
+          window.addEventListener('beforeprint', () => {
+            targets.forEach((el) => {
+              obs.unobserve(el);
+              el.classList.remove('reveal-init', 'is-revealed');
+            });
+          });
+        }
+
+        // 3. Tactile pointer/touch halo wave (mouse, pen, and touch — zero layout side effects)
+        let lastHaloAt = 0;
+        document.addEventListener('pointerdown', (ev) => {
+          if (reduceMotion() || document.documentElement.dataset.snow === 'off') return;
+          if (!ev.clientX && !ev.clientY) return;
+          if (!ev.target.closest('button, .cal-day, .theme-card, .journal-tab, .filter-pill, .chart-mode-btn, .mode-card')) return;
+          const now = Date.now();
+          if (now - lastHaloAt < 95) return;
+          lastHaloAt = now;
+          const halo = document.createElement('span');
+          halo.className = 'touch-halo';
+          halo.style.left = `${ev.clientX}px`;
+          halo.style.top = `${ev.clientY}px`;
+          document.body.appendChild(halo);
+          setTimeout(() => halo.remove(), 540);
+        }, { passive: true });
+
+        // 4. Touch swipe left/right on Trading Calendar to switch months smoothly
+        const calGrid = document.getElementById('calendarGrid');
+        if (calGrid) {
+          let sx = 0, sy = 0, st = 0;
+          calGrid.addEventListener('touchstart', (ev) => {
+            const t = ev.changedTouches && ev.changedTouches[0];
+            if (!t) return;
+            sx = t.clientX; sy = t.clientY; st = Date.now();
+          }, { passive: true });
+          calGrid.addEventListener('animationend', () => {
+            calGrid.classList.remove('cal-slide-next', 'cal-slide-prev');
+          });
+          calGrid.addEventListener('touchend', (ev) => {
+            const t = ev.changedTouches && ev.changedTouches[0];
+            if (!t || Date.now() - st > 650) return;
+            const dx = t.clientX - sx, dy = t.clientY - sy;
+            if (Math.abs(dx) < 58 || Math.abs(dy) > Math.abs(dx) * 0.7) return;
+            const cls = dx < 0 ? 'cal-slide-next' : 'cal-slide-prev';
+            const btnId = dx < 0 ? 'nextMonthBtn' : 'prevMonthBtn';
+            const btn = document.getElementById(btnId);
+            if (!btn) return;
+            btn.click();
+            if (!reduceMotion()) {
+              calGrid.classList.remove('cal-slide-next', 'cal-slide-prev');
+              void calGrid.offsetWidth;
+              calGrid.classList.add(cls);
+            }
+          }, { passive: true });
+        }
+
+        // 5. Touch swipe right on Trade Drawer to close smoothly
+        const drawerBackdrop = document.getElementById('tradeDrawer');
+        const drawerPanel = drawerBackdrop ? drawerBackdrop.querySelector('.drawer-panel') : null;
+        if (drawerBackdrop && drawerPanel) {
+          let dsx = 0, dsy = 0, tracking = false, dragging = false, curDx = 0;
+          drawerPanel.addEventListener('touchstart', (ev) => {
+            if (!drawerBackdrop.classList.contains('open')) return;
+            if (ev.target && ev.target.closest('input, textarea, select, button, .mini-btn')) return;
+            const t = ev.changedTouches && ev.changedTouches[0];
+            if (!t) return;
+            dsx = t.clientX; dsy = t.clientY; tracking = true; dragging = false; curDx = 0;
+          }, { passive: true });
+          drawerPanel.addEventListener('touchmove', (ev) => {
+            if (!tracking) return;
+            const t = ev.changedTouches && ev.changedTouches[0];
+            if (!t) return;
+            const dx = t.clientX - dsx, dy = t.clientY - dsy;
+            if (!dragging) {
+              if (Math.abs(dy) > 16 && Math.abs(dy) >= Math.abs(dx)) { tracking = false; return; }
+              if (dx > 22 && Math.abs(dy) < dx * 0.55) dragging = true;
+              else return;
+            }
+            curDx = Math.max(0, dx);
+            drawerPanel.style.transition = 'none';
+            drawerPanel.style.transform = `translateX(${curDx}px)`;
+          }, { passive: true });
+          const endDrawerDrag = () => {
+            if (!tracking && !dragging) return;
+            tracking = false; dragging = false;
+            drawerPanel.style.transition = '';
+            drawerPanel.style.transform = '';
+            if (curDx > 85) closeDrawer();
+            curDx = 0;
+          };
+          drawerPanel.addEventListener('touchend', endDrawerDrag, { passive: true });
+          drawerPanel.addEventListener('touchcancel', endDrawerDrag, { passive: true });
+        }
       }
 
       function spawnThemeBurst(x, y, count = 7, mode = 'obsidian') {

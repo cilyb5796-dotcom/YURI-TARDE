@@ -237,7 +237,13 @@ function sanitizeSettings(raw, fallback) {
     slTpSubtitle: raw.slTpSubtitle !== undefined ? String(raw.slTpSubtitle) : base.slTpSubtitle,
     beSubtitleOverride: raw.beSubtitleOverride !== undefined ? String(raw.beSubtitleOverride) : '',
     autoSignOutcomes: typeof raw.autoSignOutcomes === 'boolean' ? raw.autoSignOutcomes : true,
-    uiStyle: ['christmas', 'angkor', 'cyber'].includes(String(raw.uiStyle || '').trim().toLowerCase()) ? String(raw.uiStyle).trim().toLowerCase() : 'obsidian',
+    uiStyle: (() => {
+      const s = String(raw.uiStyle || '').trim().toLowerCase();
+      if (s === 'christmas') return 'christmas';
+      if (['angkor', 'angkor_wat', 'angkorwat', 'cambodia'].includes(s)) return 'angkor';
+      if (['cyber', 'neon', 'cyber_neon', 'cyberneon'].includes(s)) return 'cyber';
+      return 'obsidian';
+    })(),
     snowEnabled: typeof raw.snowEnabled === 'boolean' ? raw.snowEnabled : true,
     countOffsets: {
       tp: toInt(offRaw.tp),
