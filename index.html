@@ -806,13 +806,13 @@
     .delay-3 { animation-delay: 0.15s; }
     .delay-4 { animation-delay: 0.2s; }
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
-      .christmas-snow { display: none !important; }
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+      .christmas-snow, .christmas-stars, .angkor-particles, .angkor-rays, .xmas-burst-particle { display: none !important; }
     }
 
     /* ============ THEME PICKER IN CUSTOMIZE MODAL ============ */
-    .theme-picker-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    @media (max-width: 480px) { .theme-picker-grid { grid-template-columns: 1fr; } }
+    .theme-picker-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; }
+    @media (max-width: 580px) { .theme-picker-grid { grid-template-columns: 1fr; } }
     .theme-card {
       position: relative;
       display: flex; flex-direction: column; gap: 8px;
@@ -823,6 +823,7 @@
       user-select: none;
     }
     .theme-card:hover { background: rgba(255, 255, 255, 0.055); border-color: var(--line-strong); transform: translateY(-1px); }
+    .theme-card:focus-within { outline: 2px solid var(--gold); outline-offset: 2px; }
     .theme-card input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
     .theme-card.active {
       border-color: var(--gold-rim);
@@ -834,8 +835,13 @@
       background: linear-gradient(135deg, rgba(229, 67, 88, 0.14), rgba(47, 212, 143, 0.11));
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 0 24px rgba(229, 67, 88, 0.16);
     }
+    .theme-card.active.is-angkor-card {
+      border-color: rgba(245, 201, 107, 0.68);
+      background: linear-gradient(135deg, rgba(245, 166, 66, 0.18), rgba(255, 107, 87, 0.13));
+      box-shadow: inset 0 1px 0 rgba(255, 240, 200, 0.18), 0 0 24px rgba(245, 166, 66, 0.18);
+    }
     .theme-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .theme-card-title { font-size: 0.82rem; font-weight: 700; color: var(--ink-1); display: inline-flex; align-items: center; gap: 6px; }
+    .theme-card-title { font-size: 0.8rem; font-weight: 700; color: var(--ink-1); display: inline-flex; align-items: center; gap: 5px; }
     .theme-card-check {
       width: 16px; height: 16px; border-radius: 50%;
       border: 1.5px solid var(--line-strong); display: inline-flex; align-items: center; justify-content: center;
@@ -843,51 +849,134 @@
     }
     .theme-card.active .theme-card-check { border-color: var(--gold); background: var(--gold); color: #141007; }
     .theme-card.active.is-christmas-card .theme-card-check { border-color: #f3d27a; background: linear-gradient(135deg, #ee4b60, #c8223a); color: #fff; }
+    .theme-card.active.is-angkor-card .theme-card-check { border-color: #ffe399; background: linear-gradient(135deg, #f5b947, #c9412e); color: #fff; }
     .theme-swatch-row { display: flex; align-items: center; gap: 5px; }
     .theme-swatch { width: 16px; height: 10px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.18); }
     .theme-card-sub { font-size: 0.7rem; color: var(--ink-3); line-height: 1.3; }
     .theme-card.active .theme-card-sub { color: var(--ink-2); }
 
-    /* ============ CHRISTMAS SNOWFALL (Hidden in Obsidian) ============ */
-    .christmas-snow {
+    /* ============ CHRISTMAS SNOWFALL, STARS & CLICK SPARKLES (Hidden in Obsidian) ============ */
+    .christmas-snow, .christmas-stars {
       display: none;
       position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1;
     }
     html[data-theme="christmas"][data-snow="on"] .christmas-snow { display: block; }
+    html[data-theme="christmas"] .christmas-stars { display: block; }
+
     .flake {
-      position: absolute; top: -18px;
+      position: absolute; top: -24px;
       border-radius: 50%;
-      background: radial-gradient(circle, rgba(255, 255, 255, 0.95) 0%, rgba(220, 244, 255, 0.45) 60%, transparent 100%);
-      box-shadow: 0 0 8px rgba(220, 244, 255, 0.55);
+      background: radial-gradient(circle, rgba(255, 255, 255, 0.96) 0%, rgba(220, 244, 255, 0.48) 58%, transparent 100%);
+      box-shadow: 0 0 9px rgba(220, 244, 255, 0.55);
       opacity: 0;
       animation: snowFall linear infinite;
       will-change: transform, opacity;
     }
-    @keyframes snowFall {
-      0%   { transform: translate3d(0, -4vh, 0) scale(0.85); opacity: 0; }
-      10%  { opacity: var(--op, 0.72); }
-      50%  { transform: translate3d(var(--drift, 18px), 52vh, 0) scale(1); }
-      90%  { opacity: var(--op, 0.72); }
-      100% { transform: translate3d(calc(var(--drift, 18px) * -0.6), 108vh, 0) scale(0.9); opacity: 0; }
+    .flake-star {
+      border-radius: 0;
+      background: transparent no-repeat center / contain;
+      box-shadow: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8f8ff' stroke-width='1.8' stroke-linecap='round'%3E%3Cline x1='12' y1='2' x2='12' y2='22'/%3E%3Cline x1='2' y1='12' x2='22' y2='12'/%3E%3Cline x1='4.9' y1='4.9' x2='19.1' y2='19.1'/%3E%3Cline x1='19.1' y1='4.9' x2='4.9' y2='19.1'/%3E%3Ccircle cx='12' cy='12' r='2' fill='%23ffffff' stroke='none'/%3E%3C/svg%3E");
+      filter: drop-shadow(0 0 6px rgba(210, 244, 255, 0.72));
+      animation-name: snowFallSpin;
     }
-    .flake:nth-child(1)  { left: 4%;  width: 5px; height: 5px; --op: 0.65; --drift: 22px;  animation-duration: 13s; animation-delay: -2s; }
-    .flake:nth-child(2)  { left: 10%; width: 3px; height: 3px; --op: 0.50; --drift: -16px; animation-duration: 17s; animation-delay: -9s; }
-    .flake:nth-child(3)  { left: 16%; width: 7px; height: 7px; --op: 0.45; --drift: 28px;  animation-duration: 19s; animation-delay: -5s; filter: blur(1px); }
-    .flake:nth-child(4)  { left: 22%; width: 4px; height: 4px; --op: 0.78; --drift: -20px; animation-duration: 11s; animation-delay: -1s; }
-    .flake:nth-child(5)  { left: 29%; width: 6px; height: 6px; --op: 0.62; --drift: 24px;  animation-duration: 15s; animation-delay: -12s; }
-    .flake:nth-child(6)  { left: 36%; width: 3px; height: 3px; --op: 0.55; --drift: -14px; animation-duration: 16s; animation-delay: -4s; }
-    .flake:nth-child(7)  { left: 43%; width: 5px; height: 5px; --op: 0.74; --drift: 18px;  animation-duration: 12s; animation-delay: -7s; }
-    .flake:nth-child(8)  { left: 50%; width: 4px; height: 4px; --op: 0.58; --drift: -24px; animation-duration: 18s; animation-delay: -14s; }
-    .flake:nth-child(9)  { left: 57%; width: 7px; height: 7px; --op: 0.42; --drift: 26px;  animation-duration: 21s; animation-delay: -3s; filter: blur(1.1px); }
-    .flake:nth-child(10) { left: 64%; width: 4px; height: 4px; --op: 0.75; --drift: -18px; animation-duration: 13.5s; animation-delay: -8s; }
-    .flake:nth-child(11) { left: 71%; width: 6px; height: 6px; --op: 0.60; --drift: 20px;  animation-duration: 16.5s; animation-delay: -11s; }
-    .flake:nth-child(12) { left: 78%; width: 3px; height: 3px; --op: 0.52; --drift: -15px; animation-duration: 14.5s; animation-delay: -6s; }
-    .flake:nth-child(13) { left: 84%; width: 5px; height: 5px; --op: 0.72; --drift: 24px;  animation-duration: 12.5s; animation-delay: -10s; }
-    .flake:nth-child(14) { left: 91%; width: 6px; height: 6px; --op: 0.48; --drift: -22px; animation-duration: 18.5s; animation-delay: -13s; filter: blur(0.8px); }
-    .flake:nth-child(15) { left: 96%; width: 4px; height: 4px; --op: 0.68; --drift: -16px; animation-duration: 14s; animation-delay: -2.5s; }
-    .flake:nth-child(16) { left: 26%; width: 3px; height: 3px; --op: 0.48; --drift: 14px;  animation-duration: 20s; animation-delay: -15s; }
-    .flake:nth-child(17) { left: 61%; width: 5px; height: 5px; --op: 0.66; --drift: -20px; animation-duration: 15.5s; animation-delay: -1.5s; }
-    .flake:nth-child(18) { left: 74%; width: 4px; height: 4px; --op: 0.60; --drift: 18px;  animation-duration: 17.5s; animation-delay: -9.5s; }
+    @keyframes snowFall {
+      0%   { transform: translate3d(0, -5vh, 0) scale(0.85); opacity: 0; }
+      10%  { opacity: var(--op, 0.74); }
+      35%  { transform: translate3d(var(--drift, 18px), 34vh, 0) scale(1); }
+      68%  { transform: translate3d(calc(var(--drift, 18px) * -0.75), 72vh, 0) scale(0.95); }
+      92%  { opacity: var(--op, 0.74); }
+      100% { transform: translate3d(calc(var(--drift, 18px) * 0.45), 110vh, 0) scale(0.86); opacity: 0; }
+    }
+    @keyframes snowFallSpin {
+      0%   { transform: translate3d(0, -5vh, 0) rotate(0deg) scale(0.85); opacity: 0; }
+      12%  { opacity: var(--op, 0.8); }
+      38%  { transform: translate3d(var(--drift, 20px), 36vh, 0) rotate(140deg) scale(1); }
+      70%  { transform: translate3d(calc(var(--drift, 20px) * -0.7), 74vh, 0) rotate(260deg) scale(0.94); }
+      92%  { opacity: var(--op, 0.78); }
+      100% { transform: translate3d(calc(var(--drift, 20px) * 0.4), 110vh, 0) rotate(360deg) scale(0.84); opacity: 0; }
+    }
+    .flake:nth-child(1)  { left: 3%;  width: 5px;  height: 5px;  --op: 0.68; --drift: 22px;  animation-duration: 13s;   animation-delay: -2s; }
+    .flake:nth-child(2)  { left: 7%;  width: 11px; height: 11px; --op: 0.72; --drift: -24px; animation-duration: 16s;   animation-delay: -9s; }
+    .flake:nth-child(3)  { left: 11%; width: 7px;  height: 7px;  --op: 0.42; --drift: 28px;  animation-duration: 21s;   animation-delay: -5s;  filter: blur(1.2px); }
+    .flake:nth-child(4)  { left: 15%; width: 4px;  height: 4px;  --op: 0.80; --drift: -18px; animation-duration: 11s;   animation-delay: -1s; }
+    .flake:nth-child(5)  { left: 19%; width: 6px;  height: 6px;  --op: 0.62; --drift: 24px;  animation-duration: 15s;   animation-delay: -12s; }
+    .flake:nth-child(6)  { left: 23%; width: 13px; height: 13px; --op: 0.68; --drift: 26px;  animation-duration: 19s;   animation-delay: -4s; }
+    .flake:nth-child(7)  { left: 27%; width: 3px;  height: 3px;  --op: 0.55; --drift: -14px; animation-duration: 16s;   animation-delay: -7s; }
+    .flake:nth-child(8)  { left: 31%; width: 5px;  height: 5px;  --op: 0.74; --drift: 20px;  animation-duration: 12.5s; animation-delay: -14s; }
+    .flake:nth-child(9)  { left: 35%; width: 8px;  height: 8px;  --op: 0.36; --drift: -22px; animation-duration: 23s;   animation-delay: -3s;  filter: blur(1.5px); }
+    .flake:nth-child(10) { left: 39%; width: 4px;  height: 4px;  --op: 0.76; --drift: 16px;  animation-duration: 13.5s; animation-delay: -8s; }
+    .flake:nth-child(11) { left: 43%; width: 10px; height: 10px; --op: 0.64; --drift: -20px; animation-duration: 17.5s; animation-delay: -11s; }
+    .flake:nth-child(12) { left: 47%; width: 6px;  height: 6px;  --op: 0.58; --drift: 22px;  animation-duration: 15.5s; animation-delay: -6s; }
+    .flake:nth-child(13) { left: 51%; width: 3px;  height: 3px;  --op: 0.52; --drift: -15px; animation-duration: 14.5s; animation-delay: -10s; }
+    .flake:nth-child(14) { left: 55%; width: 7px;  height: 7px;  --op: 0.44; --drift: 26px;  animation-duration: 20s;   animation-delay: -13s; filter: blur(1px); }
+    .flake:nth-child(15) { left: 59%; width: 14px; height: 14px; --op: 0.70; --drift: -24px; animation-duration: 18s;   animation-delay: -2.5s; }
+    .flake:nth-child(16) { left: 63%; width: 4px;  height: 4px;  --op: 0.78; --drift: 18px;  animation-duration: 12s;   animation-delay: -15s; }
+    .flake:nth-child(17) { left: 67%; width: 5px;  height: 5px;  --op: 0.66; --drift: -20px; animation-duration: 15s;   animation-delay: -1.5s; }
+    .flake:nth-child(18) { left: 71%; width: 11px; height: 11px; --op: 0.62; --drift: 22px;  animation-duration: 19.5s; animation-delay: -9.5s; }
+    .flake:nth-child(19) { left: 75%; width: 4px;  height: 4px;  --op: 0.60; --drift: -16px; animation-duration: 14s;   animation-delay: -4.5s; }
+    .flake:nth-child(20) { left: 79%; width: 7px;  height: 7px;  --op: 0.40; --drift: 24px;  animation-duration: 22s;   animation-delay: -16s; filter: blur(1.3px); }
+    .flake:nth-child(21) { left: 83%; width: 5px;  height: 5px;  --op: 0.74; --drift: -22px; animation-duration: 12.8s; animation-delay: -6.5s; }
+    .flake:nth-child(22) { left: 87%; width: 12px; height: 12px; --op: 0.70; --drift: 20px;  animation-duration: 17s;   animation-delay: -11.5s; }
+    .flake:nth-child(23) { left: 91%; width: 6px;  height: 6px;  --op: 0.50; --drift: -18px; animation-duration: 18.5s; animation-delay: -3.5s; filter: blur(0.8px); }
+    .flake:nth-child(24) { left: 95%; width: 4px;  height: 4px;  --op: 0.72; --drift: -14px; animation-duration: 13.8s; animation-delay: -8.5s; }
+    .flake:nth-child(25) { left: 9%;  width: 3px;  height: 3px;  --op: 0.58; --drift: 16px;  animation-duration: 14.2s; animation-delay: -17s; }
+    .flake:nth-child(26) { left: 29%; width: 10px; height: 10px; --op: 0.58; --drift: -24px; animation-duration: 20.5s; animation-delay: -13.5s; }
+    .flake:nth-child(27) { left: 45%; width: 4px;  height: 4px;  --op: 0.68; --drift: 18px;  animation-duration: 11.8s; animation-delay: -5.5s; }
+    .flake:nth-child(28) { left: 61%; width: 8px;  height: 8px;  --op: 0.38; --drift: -20px; animation-duration: 24s;   animation-delay: -18s; filter: blur(1.4px); }
+    .flake:nth-child(29) { left: 73%; width: 13px; height: 13px; --op: 0.66; --drift: 26px;  animation-duration: 18.2s; animation-delay: -7.5s; }
+    .flake:nth-child(30) { left: 85%; width: 3px;  height: 3px;  --op: 0.62; --drift: 14px;  animation-duration: 15.8s; animation-delay: -12.5s; }
+    .flake:nth-child(31) { left: 93%; width: 9px;  height: 9px;  --op: 0.56; --drift: -22px; animation-duration: 19.2s; animation-delay: -14.5s; filter: blur(0.6px); }
+    .flake:nth-child(32) { left: 53%; width: 5px;  height: 5px;  --op: 0.76; --drift: -16px; animation-duration: 13.2s; animation-delay: -0.8s; }
+
+    /* Twinkling Ambient Starlight Glints */
+    .xmas-star {
+      position: absolute;
+      width: 14px; height: 14px;
+      background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.4 8.6L23 12l-8.6 2.4L12 23l-2.4-8.6L1 12l8.6-2.4z' fill='%23fff3c4'/%3E%3C/svg%3E");
+      opacity: 0;
+      filter: drop-shadow(0 0 10px rgba(243, 210, 122, 0.85));
+      animation: starTwinkle ease-in-out infinite;
+    }
+    @keyframes starTwinkle {
+      0%, 100% { transform: scale(0.35) rotate(0deg); opacity: 0.08; }
+      50%      { transform: scale(1.1) rotate(18deg); opacity: 0.88; }
+    }
+    .xmas-star:nth-child(1) { top: 8%;  left: 6%;  width: 15px; height: 15px; animation-duration: 4.2s; animation-delay: -0.5s; }
+    .xmas-star:nth-child(2) { top: 14%; right: 8%; width: 18px; height: 18px; animation-duration: 5.1s; animation-delay: -2.1s; }
+    .xmas-star:nth-child(3) { top: 34%; left: 3%;  width: 11px; height: 11px; animation-duration: 3.8s; animation-delay: -1.4s; }
+    .xmas-star:nth-child(4) { top: 46%; right: 4%; width: 14px; height: 14px; animation-duration: 4.7s; animation-delay: -3.2s; }
+    .xmas-star:nth-child(5) { top: 68%; left: 7%;  width: 16px; height: 16px; animation-duration: 5.4s; animation-delay: -0.9s; }
+    .xmas-star:nth-child(6) { top: 76%; right: 9%; width: 12px; height: 12px; animation-duration: 4.0s; animation-delay: -2.7s; }
+    .xmas-star:nth-child(7) { top: 24%; left: 52%; width: 10px; height: 10px; animation-duration: 6.0s; animation-delay: -3.8s; opacity: 0.5; }
+    .xmas-star:nth-child(8) { top: 88%; left: 42%; width: 13px; height: 13px; animation-duration: 4.9s; animation-delay: -1.8s; }
+
+    /* Click Snowburst / Golden Sparkle Particle */
+    .xmas-burst-particle {
+      position: fixed; z-index: 250; pointer-events: none;
+      width: 9px; height: 9px; margin-left: -4.5px; margin-top: -4.5px;
+      border-radius: 50%;
+      animation: xmasBurstPop 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .xmas-burst-particle.is-star {
+      width: 12px; height: 12px; margin-left: -6px; margin-top: -6px; border-radius: 0;
+      background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l2.5 8.5L23 12l-8.5 2.5L12 23l-2.5-8.5L1 12l8.5-2.5z' fill='%23ffe699'/%3E%3C/svg%3E");
+      filter: drop-shadow(0 0 6px rgba(243, 210, 122, 0.9));
+    }
+    .xmas-burst-particle.is-flake {
+      width: 11px; height: 11px; margin-left: -5.5px; margin-top: -5.5px; border-radius: 0;
+      background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d8f5ff' stroke-width='2.1' stroke-linecap='round'%3E%3Cline x1='12' y1='2' x2='12' y2='22'/%3E%3Cline x1='2' y1='12' x2='22' y2='12'/%3E%3Cline x1='5' y1='5' x2='19' y2='19'/%3E%3Cline x1='19' y1='5' x2='5' y2='19'/%3E%3C/svg%3E");
+      filter: drop-shadow(0 0 6px rgba(132, 220, 255, 0.85));
+    }
+    .xmas-burst-particle.is-petal {
+      width: 13px; height: 13px; margin-left: -6.5px; margin-top: -6.5px; border-radius: 0;
+      background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C7 7 6 13.5 12 22c6-8.5 5-15 0-20z' fill='%23ff9aa2' stroke='%23ffe09a' stroke-width='1.1'/%3E%3C/svg%3E");
+      filter: drop-shadow(0 0 7px rgba(245, 201, 107, 0.78));
+    }
+    @keyframes xmasBurstPop {
+      0%   { transform: translate3d(0, 0, 0) scale(0.5) rotate(0deg); opacity: 1; }
+      100% { transform: translate3d(var(--bx, 0px), var(--by, -36px), 0) scale(1.05) rotate(var(--br, 140deg)); opacity: 0; }
+    }
 
     /* ================================================================
        CHRISTMAS UI / STYLE — Evergreen Velvet · Holly Crimson · Starlight Gold
@@ -930,11 +1019,19 @@
 
     html[data-theme="christmas"] .cosmos-mesh {
       background:
-        radial-gradient(56rem 34rem at 12% 4%, rgba(229, 67, 88, 0.17), transparent 60%),
-        radial-gradient(52rem 34rem at 88% 6%, rgba(47, 212, 143, 0.16), transparent 60%),
-        radial-gradient(46rem 28rem at 52% 28%, rgba(243, 210, 122, 0.11), transparent 64%),
-        radial-gradient(54rem 34rem at 78% 92%, rgba(229, 67, 88, 0.11), transparent 62%),
-        radial-gradient(46rem 30rem at 18% 90%, rgba(132, 220, 255, 0.1), transparent 64%);
+        radial-gradient(56rem 34rem at 12% 4%, rgba(229, 67, 88, 0.21), transparent 60%),
+        radial-gradient(54rem 34rem at 88% 6%, rgba(47, 212, 143, 0.22), transparent 60%),
+        radial-gradient(48rem 28rem at 52% 24%, rgba(243, 210, 122, 0.14), transparent 64%),
+        radial-gradient(54rem 34rem at 78% 92%, rgba(229, 67, 88, 0.14), transparent 62%),
+        radial-gradient(48rem 32rem at 18% 90%, rgba(132, 220, 255, 0.14), transparent 64%),
+        linear-gradient(125deg, rgba(47, 212, 143, 0.08) 0%, transparent 40%, rgba(232, 71, 92, 0.06) 65%, rgba(132, 220, 255, 0.09) 100%);
+      filter: blur(20px) saturate(118%);
+      animation: auroraFlow 18s ease-in-out infinite alternate;
+    }
+    @keyframes auroraFlow {
+      0%   { transform: translate3d(-2%, -1%, 0) scale(1.02) rotate(-0.6deg); filter: blur(20px) saturate(112%); }
+      50%  { transform: translate3d(1.6%, 1.4%, 0) scale(1.07) rotate(0.5deg); filter: blur(22px) saturate(128%); }
+      100% { transform: translate3d(-1%, 2%, 0) scale(1.04) rotate(0deg); filter: blur(18px) saturate(116%); }
     }
     html[data-theme="christmas"] .cosmos-grid {
       background-image:
@@ -947,57 +1044,87 @@
     html[data-theme="christmas"] ::-webkit-scrollbar-thumb { background: rgba(243, 210, 122, 0.22); }
     html[data-theme="christmas"] ::-webkit-scrollbar-thumb:hover { background: rgba(243, 210, 122, 0.4); }
 
-    /* Fairy-light command bar */
+    /* Dual-phase animated fairy-light garland */
     html[data-theme="christmas"] .command-bar {
-      background: linear-gradient(135deg, rgba(10, 30, 23, 0.84) 0%, rgba(24, 14, 18, 0.78) 100%);
-      border-color: rgba(243, 210, 122, 0.28);
+      background: linear-gradient(135deg, rgba(10, 30, 23, 0.86) 0%, rgba(26, 13, 18, 0.8) 100%);
+      border-color: rgba(243, 210, 122, 0.32);
       box-shadow:
-        inset 0 1px 0 rgba(255, 244, 214, 0.2),
-        0 18px 46px rgba(2, 10, 7, 0.64),
-        0 0 36px rgba(229, 67, 88, 0.08);
+        inset 0 1px 0 rgba(255, 244, 214, 0.24),
+        0 18px 46px rgba(2, 10, 7, 0.66),
+        0 0 42px rgba(229, 67, 88, 0.11);
+    }
+    html[data-theme="christmas"] .command-bar::before,
+    html[data-theme="christmas"] .command-bar::after {
+      content: "";
+      position: absolute; top: -4px; left: 26px; right: 26px; height: 8px;
+      pointer-events: none;
+      background-size: 112px 8px;
+      background-repeat: repeat-x;
     }
     html[data-theme="christmas"] .command-bar::before {
-      content: "";
-      position: absolute; top: -4px; left: 26px; right: 26px; height: 7px;
-      pointer-events: none;
       background-image:
-        radial-gradient(circle 3px at 14px 3.5px, #ffd97d 0%, rgba(255, 217, 125, 0.35) 55%, transparent 100%),
-        radial-gradient(circle 3px at 42px 3.5px, #ff546b 0%, rgba(255, 84, 107, 0.35) 55%, transparent 100%),
-        radial-gradient(circle 3px at 70px 3.5px, #42ec9f 0%, rgba(66, 236, 159, 0.35) 55%, transparent 100%),
-        radial-gradient(circle 3px at 98px 3.5px, #92e6ff 0%, rgba(146, 230, 255, 0.35) 55%, transparent 100%);
-      background-size: 112px 7px;
-      background-repeat: repeat-x;
-      filter: drop-shadow(0 0 5px rgba(255, 224, 146, 0.55));
-      animation: fairyTwinkle 3.6s ease-in-out infinite alternate;
+        radial-gradient(circle 3.2px at 14px 4px, #ffe18d 0%, rgba(255, 225, 141, 0.48) 54%, transparent 100%),
+        radial-gradient(circle 3.2px at 70px 4px, #47f2a4 0%, rgba(71, 242, 164, 0.48) 54%, transparent 100%);
+      filter: drop-shadow(0 0 7px rgba(255, 224, 132, 0.72));
+      animation: fairyPulseA 2.2s ease-in-out infinite;
     }
-    @keyframes fairyTwinkle {
-      0%   { opacity: 0.72; }
-      50%  { opacity: 1; }
-      100% { opacity: 0.78; }
+    html[data-theme="christmas"] .command-bar::after {
+      background-image:
+        radial-gradient(circle 3.2px at 42px 4px, #ff566e 0%, rgba(255, 86, 110, 0.5) 54%, transparent 100%),
+        radial-gradient(circle 3.2px at 98px 4px, #92e6ff 0%, rgba(146, 230, 255, 0.5) 54%, transparent 100%);
+      filter: drop-shadow(0 0 7px rgba(255, 102, 126, 0.72));
+      animation: fairyPulseB 2.2s ease-in-out infinite;
+    }
+    @keyframes fairyPulseA {
+      0%, 100% { opacity: 1; transform: scaleY(1.06); }
+      50%      { opacity: 0.34; transform: scaleY(0.88); }
+    }
+    @keyframes fairyPulseB {
+      0%, 100% { opacity: 0.36; transform: scaleY(0.88); }
+      50%      { opacity: 1; transform: scaleY(1.06); }
     }
 
     html[data-theme="christmas"] .cmd-left { gap: 9px; }
     html[data-theme="christmas"] .cmd-left::before {
       content: "";
-      width: 18px; height: 18px; flex-shrink: 0;
+      width: 19px; height: 19px; flex-shrink: 0;
       background-repeat: no-repeat; background-position: center; background-size: contain;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2.2l1.2 2.5 2.7.3-2 1.9.5 2.7-2.4-1.3-2.4 1.3.5-2.7-2-1.9 2.7-.3z' fill='%23f3d27a'/%3E%3Cpath d='M12 6.8l-5.6 6.2h3.1l-4.1 5.2h13.2l-4.1-5.2h3.1z' fill='%232fd48f'/%3E%3Crect x='10.6' y='18.2' width='2.8' height='3.3' rx='0.6' fill='%238c5a32'/%3E%3Ccircle cx='10.2' cy='14.6' r='1.1' fill='%23ff546b'/%3E%3Ccircle cx='14' cy='16.3' r='1.1' fill='%23ffd97d'/%3E%3Ccircle cx='12.3' cy='11.8' r='1' fill='%23ff546b'/%3E%3C/svg%3E");
-      filter: drop-shadow(0 0 6px rgba(243, 210, 122, 0.4));
+      filter: drop-shadow(0 0 7px rgba(243, 210, 122, 0.52));
+      animation: treeGlow 3.2s ease-in-out infinite;
+    }
+    @keyframes treeGlow {
+      0%, 100% { transform: scale(1) rotate(0deg); filter: drop-shadow(0 0 6px rgba(243, 210, 122, 0.45)); }
+      50%      { transform: scale(1.1) rotate(3deg); filter: drop-shadow(0 0 12px rgba(255, 224, 130, 0.9)); }
     }
     html[data-theme="christmas"] .brand-wordmark {
-      background: linear-gradient(92deg, #ffffff 0%, #ffe6a8 48%, #f3d27a 76%, #ff8b99 100%);
+      background: linear-gradient(95deg, #ffffff 0%, #ffe6a8 28%, #ff8b99 52%, #7ff7c2 74%, #ffffff 100%);
+      background-size: 240% auto;
       -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: wordmarkShimmer 7s linear infinite;
+    }
+    @keyframes wordmarkShimmer {
+      0%   { background-position: 0% center; }
+      100% { background-position: 240% center; }
     }
     html[data-theme="christmas"] .page-title {
-      background: linear-gradient(180deg, #ffffff 10%, #fff0ca 58%, #cbe8dc 100%);
+      background: linear-gradient(105deg, #ffffff 10%, #fff0ca 44%, #a8e8ff 72%, #ffffff 100%);
+      background-size: 220% auto;
       -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: wordmarkShimmer 11s linear infinite;
     }
     html[data-theme="christmas"] .page-title::after {
       content: "";
-      display: inline-block; width: 0.62em; height: 0.62em; margin-left: 0.24em; vertical-align: 0.04em;
+      display: inline-block; width: 0.62em; height: 0.62em; margin-left: 0.26em; vertical-align: 0.04em;
       background-repeat: no-repeat; background-position: center; background-size: contain;
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23d4f3ff' stroke-width='1.9' stroke-linecap='round'%3E%3Cline x1='12' y1='2' x2='12' y2='22'/%3E%3Cline x1='2' y1='12' x2='22' y2='12'/%3E%3Cline x1='4.9' y1='4.9' x2='19.1' y2='19.1'/%3E%3Cline x1='19.1' y1='4.9' x2='4.9' y2='19.1'/%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23f3d27a' stroke='none'/%3E%3C/svg%3E");
-      filter: drop-shadow(0 0 10px rgba(132, 220, 255, 0.52));
+      filter: drop-shadow(0 0 11px rgba(132, 220, 255, 0.72));
+      animation: snowflakeSpin 20s linear infinite;
+    }
+    @keyframes snowflakeSpin {
+      0%   { transform: rotate(0deg) scale(1); filter: drop-shadow(0 0 9px rgba(132, 220, 255, 0.55)); }
+      50%  { transform: rotate(180deg) scale(1.08); filter: drop-shadow(0 0 16px rgba(243, 210, 122, 0.85)); }
+      100% { transform: rotate(360deg) scale(1); filter: drop-shadow(0 0 9px rgba(132, 220, 255, 0.55)); }
     }
 
     html[data-theme="christmas"] .account-badge {
@@ -1006,13 +1133,32 @@
       border-color: rgba(243, 210, 122, 0.48);
     }
     html[data-theme="christmas"] .btn-primary {
+      position: relative; overflow: hidden;
       color: #ffffff;
       background: linear-gradient(135deg, #f04e64 0%, #c8213a 100%);
-      border: 1px solid rgba(255, 224, 152, 0.42);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 10px 28px rgba(200, 33, 58, 0.38), 0 0 22px rgba(243, 210, 122, 0.14);
+      border: 1px solid rgba(255, 224, 152, 0.46);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 10px 28px rgba(200, 33, 58, 0.38), 0 0 22px rgba(243, 210, 122, 0.16);
+      animation: ctaHolidayPulse 3.4s ease-in-out infinite;
+    }
+    html[data-theme="christmas"] .btn-primary::after {
+      content: "";
+      position: absolute; top: 0; left: -120%; width: 70%; height: 100%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 240, 190, 0.42) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      pointer-events: none;
+      animation: ctaSheen 5.2s ease-in-out infinite;
+    }
+    @keyframes ctaSheen {
+      0%, 58% { left: -120%; opacity: 0; }
+      72%     { opacity: 1; }
+      100%    { left: 165%; opacity: 0; }
+    }
+    @keyframes ctaHolidayPulse {
+      0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.38), 0 10px 28px rgba(200, 33, 58, 0.38), 0 0 18px rgba(243, 210, 122, 0.14); }
+      50%      { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 12px 34px rgba(232, 71, 92, 0.52), 0 0 32px rgba(243, 210, 122, 0.34); }
     }
     html[data-theme="christmas"] .btn-primary:hover {
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.48), 0 14px 36px rgba(232, 71, 92, 0.48), 0 0 28px rgba(243, 210, 122, 0.24);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 14px 36px rgba(232, 71, 92, 0.52), 0 0 30px rgba(243, 210, 122, 0.28);
     }
     html[data-theme="christmas"] .btn-primary .kbd-hint {
       color: rgba(255, 255, 255, 0.9);
@@ -1046,21 +1192,50 @@
       border-color: rgba(243, 210, 122, 0.14);
       box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.15), 0 24px 60px rgba(1, 10, 7, 0.62);
     }
+    html[data-theme="christmas"] .kpi-card {
+      background:
+        linear-gradient(122deg, transparent 22%, rgba(255, 244, 208, 0.085) 38%, rgba(255, 255, 255, 0.02) 48%, transparent 62%),
+        linear-gradient(165deg, rgba(255, 248, 232, 0.06) 0%, rgba(47, 212, 143, 0.03) 42%, rgba(2, 10, 7, 0.18) 100%),
+        var(--glass-face);
+      background-size: 260% 260%, 100% 100%, 100% 100%;
+      animation: frostGlassSweep 9.5s ease-in-out infinite;
+    }
+    html[data-theme="christmas"] .kpi-card:nth-child(2) { animation-delay: -2.4s; }
+    html[data-theme="christmas"] .kpi-card:nth-child(3) { animation-delay: -4.8s; }
+    html[data-theme="christmas"] .kpi-card:nth-child(4) { animation-delay: -7.2s; }
+    @keyframes frostGlassSweep {
+      0%, 100% { background-position: 120% 50%, 0 0, 0 0; }
+      50%      { background-position: -25% 50%, 0 0, 0 0; }
+    }
     html[data-theme="christmas"] .kpi-balance {
-      border-color: rgba(243, 210, 122, 0.52);
-      --edge-color: rgba(243, 210, 122, 0.8);
-      --face-glow: rgba(243, 210, 122, 0.1);
-      box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.2), 0 0 44px rgba(243, 210, 122, 0.12), 0 24px 56px rgba(1, 10, 7, 0.62);
+      border-color: rgba(243, 210, 122, 0.56);
+      --edge-color: rgba(243, 210, 122, 0.86);
+      --face-glow: rgba(243, 210, 122, 0.12);
+      animation: frostGlassSweep 9.5s ease-in-out infinite, goldHearth 4.4s ease-in-out infinite;
+    }
+    @keyframes goldHearth {
+      0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.2), 0 0 36px rgba(243, 210, 122, 0.1), 0 24px 56px rgba(1, 10, 7, 0.62); }
+      50%      { box-shadow: inset 0 1px 0 rgba(255, 244, 214, 0.3), 0 0 54px rgba(243, 210, 122, 0.22), 0 24px 56px rgba(1, 10, 7, 0.62); }
     }
     html[data-theme="christmas"] .kpi-profit {
-      border-color: rgba(47, 212, 143, 0.48);
-      --edge-color: rgba(47, 212, 143, 0.76);
-      --face-glow: rgba(47, 212, 143, 0.1);
+      border-color: rgba(47, 212, 143, 0.52);
+      --edge-color: rgba(47, 212, 143, 0.8);
+      --face-glow: rgba(47, 212, 143, 0.11);
+      animation: frostGlassSweep 9.5s ease-in-out -2.4s infinite, mintHearth 4.8s ease-in-out infinite;
+    }
+    @keyframes mintHearth {
+      0%, 100% { box-shadow: inset 0 1px 0 rgba(215, 255, 238, 0.16), 0 0 34px rgba(47, 212, 143, 0.1), 0 24px 56px rgba(1, 10, 7, 0.62); }
+      50%      { box-shadow: inset 0 1px 0 rgba(215, 255, 238, 0.26), 0 0 50px rgba(47, 212, 143, 0.2), 0 24px 56px rgba(1, 10, 7, 0.62); }
     }
     html[data-theme="christmas"] .kpi-profit.is-negative {
-      border-color: rgba(232, 71, 92, 0.58);
-      --edge-color: rgba(232, 71, 92, 0.82);
-      --face-glow: rgba(232, 71, 92, 0.12);
+      border-color: rgba(232, 71, 92, 0.62);
+      --edge-color: rgba(232, 71, 92, 0.86);
+      --face-glow: rgba(232, 71, 92, 0.13);
+      animation: frostGlassSweep 9.5s ease-in-out -2.4s infinite, crimsonHearth 4.2s ease-in-out infinite;
+    }
+    @keyframes crimsonHearth {
+      0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 224, 230, 0.16), 0 0 34px rgba(232, 71, 92, 0.12), 0 24px 56px rgba(1, 10, 7, 0.62); }
+      50%      { box-shadow: inset 0 1px 0 rgba(255, 224, 230, 0.26), 0 0 52px rgba(232, 71, 92, 0.24), 0 24px 56px rgba(1, 10, 7, 0.62); }
     }
     html[data-theme="christmas"] .kpi-exec {
       border-color: rgba(232, 71, 92, 0.34);
@@ -1073,25 +1248,63 @@
       border-color: rgba(232, 71, 92, 0.38);
     }
     html[data-theme="christmas"] .kpi-be {
-      border-color: rgba(132, 220, 255, 0.44);
-      --edge-color: rgba(132, 220, 255, 0.75);
-      --face-glow: rgba(132, 220, 255, 0.1);
+      border-color: rgba(132, 220, 255, 0.46);
+      --edge-color: rgba(132, 220, 255, 0.78);
+      --face-glow: rgba(132, 220, 255, 0.11);
+      animation: frostGlassSweep 9.5s ease-in-out -7.2s infinite, frostHearth 5.1s ease-in-out infinite;
     }
-    html[data-theme="christmas"] .r-gold { background: linear-gradient(90deg, #b8852b, #f3d27a, #fff0be); }
-    html[data-theme="christmas"] .r-mint { background: linear-gradient(90deg, #0d8f59, #2fd48f, #8bf5c7); }
-    html[data-theme="christmas"] .r-coral { background: linear-gradient(90deg, #a61a2f, #e8475c, #ff8796); }
-    html[data-theme="christmas"] .r-ice { background: linear-gradient(90deg, #2b8fbf, #84dcff, #daf4ff); }
+    @keyframes frostHearth {
+      0%, 100% { box-shadow: inset 0 1px 0 rgba(215, 245, 255, 0.16), 0 0 34px rgba(132, 220, 255, 0.09), 0 24px 56px rgba(1, 10, 7, 0.62); }
+      50%      { box-shadow: inset 0 1px 0 rgba(215, 245, 255, 0.26), 0 0 50px rgba(132, 220, 255, 0.2), 0 24px 56px rgba(1, 10, 7, 0.62); }
+    }
+    html[data-theme="christmas"] .kpi-ring-wrap svg {
+      filter: drop-shadow(0 0 8px rgba(47, 212, 143, 0.36));
+    }
+    /* Animated candy-cane / holiday ribbon progress bars */
+    html[data-theme="christmas"] .ratio-fill {
+      background-size: 28px 28px, 100% 100%;
+      animation: candyRibbon 2.6s linear infinite;
+    }
+    @keyframes candyRibbon {
+      0%   { background-position: 0 0, 0 0; }
+      100% { background-position: 28px 0, 0 0; }
+    }
+    html[data-theme="christmas"] .r-gold {
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.22) 0 6px, transparent 6px 14px),
+        linear-gradient(90deg, #b8852b, #f3d27a, #fff0be);
+    }
+    html[data-theme="christmas"] .r-mint {
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.2) 0 6px, transparent 6px 14px),
+        linear-gradient(90deg, #0d8f59, #2fd48f, #8bf5c7);
+    }
+    html[data-theme="christmas"] .r-coral {
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(255, 248, 248, 0.28) 0 6px, transparent 6px 14px),
+        linear-gradient(90deg, #a61a2f, #e8475c, #ff8796);
+    }
+    html[data-theme="christmas"] .r-ice {
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.26) 0 6px, transparent 6px 14px),
+        linear-gradient(90deg, #2b8fbf, #84dcff, #daf4ff);
+    }
 
     html[data-theme="christmas"] .cal-day {
       background: linear-gradient(165deg, rgba(255, 255, 255, 0.045), rgba(14, 42, 31, 0.14));
       border-color: rgba(220, 242, 232, 0.08);
     }
     html[data-theme="christmas"] .cal-day:hover {
-      background: rgba(243, 210, 122, 0.1);
-      border-color: rgba(243, 210, 122, 0.44);
+      background: rgba(243, 210, 122, 0.12);
+      border-color: rgba(243, 210, 122, 0.5);
+      transform: translateY(-2px) scale(1.02);
     }
     html[data-theme="christmas"] .cal-day.is-today {
-      box-shadow: inset 0 0 0 1px rgba(243, 210, 122, 0.7), 0 0 18px rgba(243, 210, 122, 0.14);
+      animation: todayHearthPulse 3.4s ease-in-out infinite;
+    }
+    @keyframes todayHearthPulse {
+      0%, 100% { box-shadow: inset 0 0 0 1px rgba(243, 210, 122, 0.68), 0 0 14px rgba(243, 210, 122, 0.14); }
+      50%      { box-shadow: inset 0 0 0 1.4px rgba(255, 234, 165, 0.92), 0 0 26px rgba(243, 210, 122, 0.34); }
     }
     html[data-theme="christmas"] .cal-day.status-TP {
       background: linear-gradient(155deg, rgba(47, 212, 143, 0.24), rgba(10, 62, 42, 0.28));
@@ -1135,6 +1348,463 @@
       background: linear-gradient(95deg, rgba(232, 71, 92, 0.18), rgba(47, 212, 143, 0.12));
       border-color: rgba(243, 210, 122, 0.42);
     }
+
+    /* ================================================================
+       ANGKOR WAT UI / STYLE (Cambodia) — Golden Sunrise · Sandstone · Lotus
+       ================================================================ */
+    .angkor-scene, .angkor-particles {
+      display: none;
+      position: absolute; inset: 0; overflow: hidden; pointer-events: none; z-index: 1;
+    }
+    html[data-theme="angkor"] .angkor-scene { display: block; }
+    html[data-theme="angkor"][data-snow="on"] .angkor-particles { display: block; }
+
+    /* Rising Golden Angkor Sun & Crepuscular Rays */
+    .angkor-sun {
+      position: absolute; left: 50%; bottom: 13vh;
+      width: min(46vw, 430px); height: min(46vw, 430px);
+      transform: translate(-50%, 34%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 232, 160, 0.62) 0%, rgba(255, 162, 66, 0.34) 30%, rgba(255, 96, 68, 0.14) 56%, transparent 74%);
+      filter: blur(2px);
+      animation: angkorSunPulse 8s ease-in-out infinite alternate;
+    }
+    @keyframes angkorSunPulse {
+      0%   { transform: translate(-50%, 36%) scale(0.96); opacity: 0.78; }
+      100% { transform: translate(-50%, 30%) scale(1.07); opacity: 1; }
+    }
+    .angkor-rays {
+      position: absolute; left: 50%; bottom: 10vh;
+      width: 140vmax; height: 140vmax;
+      transform: translate(-50%, 50%);
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 212, 118, 0.085) 0deg 8deg,
+        transparent 8deg 22deg
+      );
+      mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 34%, transparent 62%);
+      -webkit-mask-image: radial-gradient(circle, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.3) 34%, transparent 62%);
+      animation: angkorRaysSpin 85s linear infinite;
+    }
+    @keyframes angkorRaysSpin {
+      from { transform: translate(-50%, 50%) rotate(0deg); }
+      to   { transform: translate(-50%, 50%) rotate(360deg); }
+    }
+
+    /* Iconic 5-Tower Angkor Wat Silhouette + Reflection Moat */
+    .angkor-temple {
+      position: absolute; left: 50%; bottom: 11vh;
+      width: min(1160px, 128vw); height: clamp(130px, 23vh, 250px);
+      transform: translateX(-50%);
+      background-repeat: no-repeat;
+      background-position: center bottom;
+      background-size: contain;
+      opacity: 0.56;
+      filter: drop-shadow(0 -6px 24px rgba(245, 178, 72, 0.28));
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1000 220' preserveAspectRatio='xMidYMax meet'%3E%3Cdefs%3E%3ClinearGradient id='t' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%232e1610'/%3E%3Cstop offset='65%25' stop-color='%23160a08'/%3E%3Cstop offset='100%25' stop-color='%230c0504'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23t)' stroke='%23f5c96b' stroke-opacity='0.26' stroke-width='1.1' d='M0 220 L0 198 L108 198 L112 186 L124 186 L130 162 L138 148 L143 162 L150 186 L172 186 L176 176 L236 176 L242 152 L252 132 L259 108 L266 90 L270 76 L274 90 L281 108 L288 132 L298 152 L304 176 L342 176 L346 158 L358 138 L366 106 L375 76 L383 52 L387 38 L391 52 L399 76 L408 106 L416 138 L428 158 L434 174 L452 174 L458 146 L468 118 L477 82 L487 46 L495 22 L500 4 L505 22 L513 46 L523 82 L532 118 L542 146 L548 174 L566 174 L572 158 L584 138 L592 106 L601 76 L609 52 L613 38 L617 52 L625 76 L634 106 L642 138 L654 158 L658 176 L696 176 L702 152 L712 132 L719 108 L726 90 L730 76 L734 90 L741 108 L748 132 L758 152 L764 176 L824 176 L828 186 L850 186 L857 162 L862 148 L870 162 L876 186 L888 186 L892 198 L1000 198 L1000 220 Z'/%3E%3Crect x='218' y='172' width='564' height='6' fill='%23160907' stroke='%23f5c96b' stroke-opacity='0.22' stroke-width='0.8'/%3E%3Crect x='172' y='186' width='656' height='10' fill='%23120806'/%3E%3Crect x='0' y='198' width='1000' height='22' fill='%230c0504'/%3E%3Ccircle cx='500' cy='58' r='2' fill='%23f5c96b' fill-opacity='0.5'/%3E%3Ccircle cx='387' cy='82' r='1.7' fill='%23f5c96b' fill-opacity='0.4'/%3E%3Ccircle cx='613' cy='82' r='1.7' fill='%23f5c96b' fill-opacity='0.4'/%3E%3C/svg%3E");
+    }
+    .angkor-reflection {
+      position: absolute; left: 0; right: 0; bottom: 0; height: 11vh;
+      background:
+        linear-gradient(180deg, rgba(255, 178, 72, 0.22) 0%, rgba(168, 72, 52, 0.14) 38%, rgba(12, 18, 22, 0.68) 100%),
+        repeating-linear-gradient(180deg, rgba(255, 224, 148, 0.08) 0 2px, transparent 2px 8px);
+      border-top: 1px solid rgba(245, 201, 107, 0.28);
+      box-shadow: inset 0 12px 30px rgba(245, 168, 66, 0.14);
+      overflow: hidden;
+    }
+    .angkor-reflection::before {
+      content: "";
+      position: absolute; inset: 0;
+      background: radial-gradient(38% 100% at 50% 0%, rgba(255, 226, 138, 0.34), transparent 72%);
+      animation: angkorWaterShimmer 5.6s ease-in-out infinite alternate;
+    }
+    @keyframes angkorWaterShimmer {
+      0%   { transform: scaleX(0.9) translateY(0); opacity: 0.62; }
+      50%  { transform: scaleX(1.12) translateY(2px); opacity: 1; }
+      100% { transform: scaleX(0.95) translateY(-1px); opacity: 0.72; }
+    }
+
+    /* Floating Golden Incense Embers, Lotus Petals & Khmer Sky Lanterns */
+    .ak-p {
+      position: absolute; bottom: -26px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255, 236, 166, 0.98) 0%, rgba(245, 166, 66, 0.55) 58%, transparent 100%);
+      box-shadow: 0 0 10px rgba(245, 192, 86, 0.7);
+      opacity: 0;
+      animation: emberRise linear infinite;
+      will-change: transform, opacity;
+    }
+    .ak-petal {
+      border-radius: 0; box-shadow: none;
+      background: no-repeat center / contain url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 2C6.8 7.5 5.8 14 12 22c6.2-8 5.2-14.5 0-20z' fill='%23ff9aa2' fill-opacity='0.88' stroke='%23ffe3a2' stroke-width='1.1'/%3E%3C/svg%3E");
+      filter: drop-shadow(0 0 7px rgba(255, 164, 130, 0.55));
+      animation-name: petalDrift;
+    }
+    .ak-lantern {
+      border-radius: 4px 4px 6px 6px;
+      background: linear-gradient(180deg, #ffecb3 0%, #f59c38 55%, #b83b24 100%);
+      box-shadow: 0 0 18px rgba(255, 174, 72, 0.75), 0 0 36px rgba(255, 120, 56, 0.35);
+      animation-name: lanternFloat;
+    }
+    @keyframes emberRise {
+      0%   { transform: translate3d(0, 0, 0) scale(0.7); opacity: 0; }
+      15%  { opacity: var(--op, 0.8); }
+      52%  { transform: translate3d(var(--drift, 20px), -54vh, 0) scale(1.05); }
+      88%  { opacity: var(--op, 0.76); }
+      100% { transform: translate3d(calc(var(--drift, 20px) * -0.5), -106vh, 0) scale(0.6); opacity: 0; }
+    }
+    @keyframes petalDrift {
+      0%   { transform: translate3d(0, 0, 0) rotate(0deg) scale(0.8); opacity: 0; }
+      14%  { opacity: var(--op, 0.78); }
+      45%  { transform: translate3d(var(--drift, 32px), -46vh, 0) rotate(145deg) scale(1.02); }
+      78%  { transform: translate3d(calc(var(--drift, 32px) * -0.6), -82vh, 0) rotate(260deg) scale(0.92); }
+      100% { transform: translate3d(calc(var(--drift, 32px) * 0.3), -108vh, 0) rotate(350deg) scale(0.78); opacity: 0; }
+    }
+    @keyframes lanternFloat {
+      0%   { transform: translate3d(0, 0, 0) rotate(-3deg) scale(0.95); opacity: 0; }
+      14%  { opacity: var(--op, 0.68); }
+      50%  { transform: translate3d(var(--drift, 18px), -52vh, 0) rotate(3deg) scale(0.78); }
+      90%  { opacity: calc(var(--op, 0.68) * 0.75); }
+      100% { transform: translate3d(calc(var(--drift, 18px) * -0.4), -108vh, 0) rotate(-2deg) scale(0.45); opacity: 0; }
+    }
+    .ak-p:nth-child(1)  { left: 6%;  width: 5px;  height: 5px;  --op: 0.78; --drift: 22px;  animation-duration: 12s;   animation-delay: -1s; }
+    .ak-p:nth-child(2)  { left: 11%; width: 12px; height: 15px; --op: 0.66; --drift: 18px;  animation-duration: 24s;   animation-delay: -6s; }
+    .ak-p:nth-child(3)  { left: 16%; width: 14px; height: 14px; --op: 0.72; --drift: 32px;  animation-duration: 17s;   animation-delay: -11s; }
+    .ak-p:nth-child(4)  { left: 21%; width: 4px;  height: 4px;  --op: 0.82; --drift: -18px; animation-duration: 10.5s; animation-delay: -4s; }
+    .ak-p:nth-child(5)  { left: 26%; width: 6px;  height: 6px;  --op: 0.68; --drift: 24px;  animation-duration: 14s;   animation-delay: -9s; }
+    .ak-p:nth-child(6)  { left: 32%; width: 12px; height: 12px; --op: 0.68; --drift: -28px; animation-duration: 19s;   animation-delay: -3s; }
+    .ak-p:nth-child(7)  { left: 37%; width: 4px;  height: 4px;  --op: 0.75; --drift: 16px;  animation-duration: 11.5s; animation-delay: -13s; }
+    .ak-p:nth-child(8)  { left: 42%; width: 15px; height: 19px; --op: 0.56; --drift: -16px; animation-duration: 27s;   animation-delay: -15s; }
+    .ak-p:nth-child(9)  { left: 48%; width: 5px;  height: 5px;  --op: 0.84; --drift: 20px;  animation-duration: 13s;   animation-delay: -2.5s; }
+    .ak-p:nth-child(10) { left: 53%; width: 13px; height: 13px; --op: 0.74; --drift: 30px;  animation-duration: 18s;   animation-delay: -8.5s; }
+    .ak-p:nth-child(11) { left: 59%; width: 4px;  height: 4px;  --op: 0.78; --drift: -22px; animation-duration: 12.2s; animation-delay: -14s; }
+    .ak-p:nth-child(12) { left: 64%; width: 11px; height: 14px; --op: 0.64; --drift: 16px;  animation-duration: 25s;   animation-delay: -10s; }
+    .ak-p:nth-child(13) { left: 69%; width: 6px;  height: 6px;  --op: 0.72; --drift: -20px; animation-duration: 15s;   animation-delay: -5.5s; }
+    .ak-p:nth-child(14) { left: 74%; width: 15px; height: 15px; --op: 0.68; --drift: -30px; animation-duration: 16.5s; animation-delay: -12s; }
+    .ak-p:nth-child(15) { left: 79%; width: 4px;  height: 4px;  --op: 0.82; --drift: 18px;  animation-duration: 11s;   animation-delay: -7s; }
+    .ak-p:nth-child(16) { left: 84%; width: 13px; height: 16px; --op: 0.60; --drift: -18px; animation-duration: 26s;   animation-delay: -2s; }
+    .ak-p:nth-child(17) { left: 89%; width: 5px;  height: 5px;  --op: 0.76; --drift: -24px; animation-duration: 13.5s; animation-delay: -16s; }
+    .ak-p:nth-child(18) { left: 93%; width: 12px; height: 12px; --op: 0.70; --drift: -26px; animation-duration: 20s;   animation-delay: -4.5s; }
+    .ak-p:nth-child(19) { left: 14%; width: 3px;  height: 3px;  --op: 0.66; --drift: 14px;  animation-duration: 10s;   animation-delay: -9.5s; }
+    .ak-p:nth-child(20) { left: 39%; width: 11px; height: 11px; --op: 0.64; --drift: 26px;  animation-duration: 18.5s; animation-delay: -17s; }
+    .ak-p:nth-child(21) { left: 56%; width: 3px;  height: 3px;  --op: 0.74; --drift: -14px; animation-duration: 12.8s; animation-delay: -6.5s; }
+    .ak-p:nth-child(22) { left: 71%; width: 5px;  height: 5px;  --op: 0.80; --drift: 20px;  animation-duration: 14.5s; animation-delay: -11.5s; }
+    .ak-p:nth-child(23) { left: 86%; width: 4px;  height: 4px;  --op: 0.70; --drift: 16px;  animation-duration: 11.8s; animation-delay: -3.5s; }
+    .ak-p:nth-child(24) { left: 28%; width: 4px;  height: 4px;  --op: 0.76; --drift: -16px; animation-duration: 13.2s; animation-delay: -0.8s; }
+
+    /* Angkor Wat Palette Tokens */
+    html[data-theme="angkor"] {
+      --bg-void: #0d0807;
+      --bg-obsidian: #180f0b;
+      --glass-face: rgba(28, 16, 12, 0.72);
+      --glass-face-strong: rgba(34, 19, 14, 0.89);
+      --glass-well: rgba(14, 8, 6, 0.68);
+      --glass-hover: rgba(245, 201, 107, 0.08);
+
+      --line-hair: rgba(245, 201, 107, 0.14);
+      --line-soft: rgba(245, 214, 152, 0.2);
+      --line-strong: rgba(245, 201, 107, 0.42);
+
+      --ink-1: #fbf4e6;
+      --ink-2: #d8c2a1;
+      --ink-3: #9c8263;
+
+      --gold: #f5c96b;
+      --gold-deep: #c98c2b;
+      --gold-soft: rgba(245, 201, 107, 0.15);
+      --gold-rim: rgba(245, 201, 107, 0.5);
+
+      --mint: #34d69f;
+      --mint-deep: #15a474;
+      --mint-soft: rgba(52, 214, 159, 0.14);
+      --mint-rim: rgba(52, 214, 159, 0.44);
+
+      --coral: #ff6b57;
+      --coral-deep: #c73c2a;
+      --coral-soft: rgba(255, 107, 87, 0.15);
+      --coral-rim: rgba(255, 107, 87, 0.48);
+
+      --ice: #6bd5e8;
+      --ice-soft: rgba(107, 213, 232, 0.14);
+      --ice-rim: rgba(107, 213, 232, 0.42);
+    }
+
+    html[data-theme="angkor"] .cosmos-mesh {
+      background:
+        radial-gradient(60rem 36rem at 50% 82%, rgba(255, 146, 54, 0.28), transparent 62%),
+        radial-gradient(50rem 30rem at 16% 14%, rgba(162, 62, 82, 0.22), transparent 62%),
+        radial-gradient(48rem 28rem at 86% 12%, rgba(92, 64, 134, 0.2), transparent 62%),
+        radial-gradient(44rem 24rem at 50% 42%, rgba(245, 201, 107, 0.1), transparent 64%);
+      filter: blur(18px) saturate(114%);
+      animation: angkorSkyShift 22s ease-in-out infinite alternate;
+    }
+    @keyframes angkorSkyShift {
+      0%   { transform: translate3d(0, 1%, 0) scale(1.01); }
+      100% { transform: translate3d(0, -1.6%, 0) scale(1.05); }
+    }
+    html[data-theme="angkor"] .cosmos-grid {
+      background-image: radial-gradient(rgba(245, 201, 107, 0.11) 1px, transparent 1px);
+      background-size: 34px 34px;
+    }
+    html[data-theme="angkor"] ::-webkit-scrollbar-thumb { background: rgba(245, 201, 107, 0.26); }
+    html[data-theme="angkor"] ::-webkit-scrollbar-thumb:hover { background: rgba(245, 201, 107, 0.46); }
+
+    /* Command Bar with Khmer Kbach Gold Border & Mini Angkor Crest */
+    html[data-theme="angkor"] .command-bar {
+      background: linear-gradient(135deg, rgba(34, 19, 13, 0.86) 0%, rgba(22, 11, 12, 0.82) 100%);
+      border-color: rgba(245, 201, 107, 0.36);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 232, 174, 0.26),
+        0 18px 46px rgba(6, 2, 1, 0.68),
+        0 0 38px rgba(245, 166, 66, 0.12);
+    }
+    html[data-theme="angkor"] .command-bar::before {
+      content: "";
+      position: absolute; top: -1px; left: 28px; right: 28px; height: 3px;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        90deg,
+        transparent 0 8px,
+        rgba(245, 201, 107, 0.9) 8px 14px,
+        rgba(255, 107, 87, 0.82) 14px 18px,
+        rgba(245, 201, 107, 0.9) 18px 24px,
+        transparent 24px 32px
+      );
+      background-size: 64px 3px;
+      filter: drop-shadow(0 0 6px rgba(245, 201, 107, 0.65));
+      animation: kbachSlide 10s linear infinite;
+    }
+    @keyframes kbachSlide {
+      from { background-position: 0 0; }
+      to   { background-position: 64px 0; }
+    }
+    html[data-theme="angkor"] .cmd-left { gap: 9px; }
+    html[data-theme="angkor"] .cmd-left::before {
+      content: "";
+      width: 22px; height: 18px; flex-shrink: 0;
+      background-repeat: no-repeat; background-position: center; background-size: contain;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 22'%3E%3Cpath fill='%23f5c96b' d='M1 21V18h4l1.2-5 1.4-2.5L9 13l1.2 5h1.1l1.2-8L14 1.5 15.5 10l1.2 8h1.1L19 13l1.4-2.5L21.8 13 23 18h4v3z'/%3E%3Crect x='2' y='19' width='24' height='1.6' fill='%23ff8856' fill-opacity='0.6'/%3E%3C/svg%3E");
+      filter: drop-shadow(0 0 7px rgba(245, 201, 107, 0.62));
+      animation: templeGlow 3.6s ease-in-out infinite;
+    }
+    @keyframes templeGlow {
+      0%, 100% { transform: scale(1); filter: drop-shadow(0 0 6px rgba(245, 201, 107, 0.5)); }
+      50%      { transform: scale(1.08); filter: drop-shadow(0 0 13px rgba(255, 224, 132, 0.95)); }
+    }
+    html[data-theme="angkor"] .brand-wordmark {
+      background: linear-gradient(95deg, #fff5d6 0%, #f5c96b 34%, #ff8d5c 62%, #fff5d6 100%);
+      background-size: 240% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: wordmarkShimmer 8s linear infinite;
+    }
+    html[data-theme="angkor"] .page-title {
+      background: linear-gradient(105deg, #fff8e6 8%, #f7cf72 45%, #ff9b6a 76%, #fff8e6 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+      animation: wordmarkShimmer 12s linear infinite;
+    }
+    html[data-theme="angkor"] .page-title::after {
+      content: "";
+      display: inline-block; width: 0.72em; height: 0.68em; margin-left: 0.24em; vertical-align: 0.04em;
+      background-repeat: no-repeat; background-position: center; background-size: contain;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 24'%3E%3Cpath d='M14 2c-2.6 4.2-2.6 9.4 0 14 2.6-4.6 2.6-9.8 0-14z' fill='%23ff9aa2' stroke='%23f5c96b' stroke-width='0.9'/%3E%3Cpath d='M14 16c-4.5-1.2-7.5-4.8-7.8-9.2 3.8 1.2 6.8 4.4 7.8 9.2z' fill='%23f5b96b' fill-opacity='0.9'/%3E%3Cpath d='M14 16c4.5-1.2 7.5-4.8 7.8-9.2-3.8 1.2-6.8 4.4-7.8 9.2z' fill='%23f5b96b' fill-opacity='0.9'/%3E%3Cpath d='M14 17c-5.4.6-9.8-1.4-12-5 4.4-.8 8.8 1 12 5z' fill='%23ff7e6b' fill-opacity='0.82'/%3E%3Cpath d='M14 17c5.4.6 9.8-1.4 12-5-4.4-.8-8.8 1-12 5z' fill='%23ff7e6b' fill-opacity='0.82'/%3E%3Cpath d='M7 19.5c2.2 1.8 11.8 1.8 14 0' fill='none' stroke='%23f5c96b' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+      filter: drop-shadow(0 0 11px rgba(245, 201, 107, 0.72));
+      animation: lotusBloom 4.4s ease-in-out infinite;
+    }
+    @keyframes lotusBloom {
+      0%, 100% { transform: scale(1) translateY(0); filter: drop-shadow(0 0 8px rgba(245, 201, 107, 0.56)); }
+      50%      { transform: scale(1.1) translateY(-1px); filter: drop-shadow(0 0 16px rgba(255, 166, 120, 0.92)); }
+    }
+
+    html[data-theme="angkor"] .account-badge {
+      color: #ffebd0;
+      background: linear-gradient(135deg, rgba(245, 152, 56, 0.3), rgba(199, 60, 42, 0.22));
+      border-color: rgba(245, 201, 107, 0.52);
+    }
+    html[data-theme="angkor"] .btn-primary {
+      position: relative; overflow: hidden;
+      color: #ffffff;
+      background: linear-gradient(135deg, #f29d38 0%, #c9412e 100%);
+      border: 1px solid rgba(255, 224, 152, 0.48);
+      box-shadow: inset 0 1px 0 rgba(255, 244, 210, 0.42), 0 10px 28px rgba(201, 65, 46, 0.38), 0 0 24px rgba(245, 186, 82, 0.2);
+      animation: angkorCtaPulse 3.6s ease-in-out infinite;
+    }
+    html[data-theme="angkor"] .btn-primary::after {
+      content: "";
+      position: absolute; top: 0; left: -120%; width: 70%; height: 100%;
+      background: linear-gradient(110deg, transparent 0%, rgba(255, 242, 196, 0.46) 50%, transparent 100%);
+      transform: skewX(-20deg);
+      pointer-events: none;
+      animation: ctaSheen 5.4s ease-in-out infinite;
+    }
+    @keyframes angkorCtaPulse {
+      0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 244, 210, 0.42), 0 10px 28px rgba(201, 65, 46, 0.36), 0 0 18px rgba(245, 186, 82, 0.16); }
+      50%      { box-shadow: inset 0 1px 0 rgba(255, 244, 210, 0.54), 0 12px 34px rgba(242, 120, 48, 0.5), 0 0 32px rgba(245, 201, 107, 0.34); }
+    }
+    html[data-theme="angkor"] .btn-primary .kbd-hint {
+      color: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.18);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    html[data-theme="angkor"] .btn-gold {
+      color: #1c1005;
+      background: linear-gradient(135deg, #ffe39c 0%, #d8962f 100%);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.62), 0 10px 30px rgba(245, 186, 78, 0.34);
+    }
+    html[data-theme="angkor"] .btn-edit-mode {
+      background: rgba(255, 232, 186, 0.06);
+      border-color: rgba(245, 201, 107, 0.24);
+    }
+    html[data-theme="angkor"] .btn-edit-mode:hover {
+      background: rgba(245, 166, 66, 0.18);
+      border-color: rgba(245, 201, 107, 0.58);
+    }
+    html[data-theme="angkor"] .btn-edit-mode.active {
+      color: #fff;
+      background: linear-gradient(135deg, #f29d38 0%, #c43c2a 100%);
+      border-color: rgba(255, 224, 152, 0.48);
+      box-shadow: 0 6px 24px rgba(242, 120, 48, 0.4);
+    }
+
+    html[data-theme="angkor"] .glass-card {
+      background:
+        linear-gradient(165deg, rgba(255, 232, 182, 0.06) 0%, rgba(245, 166, 66, 0.025) 42%, rgba(12, 5, 4, 0.22) 100%),
+        var(--glass-face);
+      border-color: rgba(245, 201, 107, 0.16);
+      box-shadow: inset 0 1px 0 rgba(255, 232, 174, 0.17), 0 24px 60px rgba(6, 2, 1, 0.66);
+    }
+    html[data-theme="angkor"] .kpi-card {
+      background:
+        linear-gradient(122deg, transparent 22%, rgba(255, 232, 162, 0.1) 38%, rgba(255, 148, 72, 0.04) 48%, transparent 62%),
+        linear-gradient(165deg, rgba(255, 232, 182, 0.065) 0%, rgba(245, 166, 66, 0.028) 42%, rgba(12, 5, 4, 0.22) 100%),
+        var(--glass-face);
+      background-size: 260% 260%, 100% 100%, 100% 100%;
+      animation: frostGlassSweep 9.5s ease-in-out infinite;
+    }
+    html[data-theme="angkor"] .kpi-card:nth-child(2) { animation-delay: -2.4s; }
+    html[data-theme="angkor"] .kpi-card:nth-child(3) { animation-delay: -4.8s; }
+    html[data-theme="angkor"] .kpi-card:nth-child(4) { animation-delay: -7.2s; }
+    html[data-theme="angkor"] .kpi-balance {
+      border-color: rgba(245, 201, 107, 0.6);
+      --edge-color: rgba(245, 201, 107, 0.88);
+      --face-glow: rgba(245, 201, 107, 0.14);
+      animation: frostGlassSweep 9.5s ease-in-out infinite, angkorGoldHearth 4.4s ease-in-out infinite;
+    }
+    @keyframes angkorGoldHearth {
+      0%, 100% { box-shadow: inset 0 1px 0 rgba(255, 234, 178, 0.22), 0 0 38px rgba(245, 186, 78, 0.12), 0 24px 56px rgba(6, 2, 1, 0.66); }
+      50%      { box-shadow: inset 0 1px 0 rgba(255, 234, 178, 0.34), 0 0 58px rgba(245, 186, 78, 0.26), 0 24px 56px rgba(6, 2, 1, 0.66); }
+    }
+    html[data-theme="angkor"] .kpi-profit {
+      border-color: rgba(52, 214, 159, 0.5);
+      --edge-color: rgba(52, 214, 159, 0.8);
+      --face-glow: rgba(52, 214, 159, 0.11);
+      animation: frostGlassSweep 9.5s ease-in-out -2.4s infinite, mintHearth 4.8s ease-in-out infinite;
+    }
+    html[data-theme="angkor"] .kpi-profit.is-negative {
+      border-color: rgba(255, 107, 87, 0.6);
+      --edge-color: rgba(255, 107, 87, 0.86);
+      --face-glow: rgba(255, 107, 87, 0.13);
+      animation: frostGlassSweep 9.5s ease-in-out -2.4s infinite, crimsonHearth 4.2s ease-in-out infinite;
+    }
+    html[data-theme="angkor"] .kpi-exec {
+      border-color: rgba(255, 128, 72, 0.38);
+      --edge-color: rgba(255, 128, 72, 0.68);
+      --face-glow: rgba(255, 128, 72, 0.09);
+    }
+    html[data-theme="angkor"] .kpi-exec .g-steel {
+      color: #ffd8bc;
+      background: linear-gradient(145deg, rgba(255, 128, 72, 0.28), rgba(255, 128, 72, 0.06));
+      border-color: rgba(255, 148, 86, 0.4);
+    }
+    html[data-theme="angkor"] .kpi-be {
+      border-color: rgba(107, 213, 232, 0.46);
+      --edge-color: rgba(107, 213, 232, 0.78);
+      --face-glow: rgba(107, 213, 232, 0.11);
+      animation: frostGlassSweep 9.5s ease-in-out -7.2s infinite, frostHearth 5.1s ease-in-out infinite;
+    }
+    html[data-theme="angkor"] .ratio-fill {
+      background-size: 28px 28px, 100% 100%;
+      animation: candyRibbon 2.8s linear infinite;
+    }
+    html[data-theme="angkor"] .r-gold {
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(255, 250, 224, 0.26) 0 6px, transparent 6px 14px),
+        linear-gradient(90deg, #b8791f, #f5c96b, #fff0be);
+    }
+    html[data-theme="angkor"] .r-mint {
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.2) 0 6px, transparent 6px 14px),
+        linear-gradient(90deg, #0d8d62, #34d69f, #94f7d4);
+    }
+    html[data-theme="angkor"] .r-coral {
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(255, 240, 224, 0.26) 0 6px, transparent 6px 14px),
+        linear-gradient(90deg, #a82e1e, #ff6b57, #ffaa8f);
+    }
+    html[data-theme="angkor"] .r-ice {
+      background-image:
+        repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.24) 0 6px, transparent 6px 14px),
+        linear-gradient(90deg, #21859d, #6bd5e8, #ccf4fb);
+    }
+
+    html[data-theme="angkor"] .cal-day {
+      background: linear-gradient(165deg, rgba(255, 232, 184, 0.048), rgba(32, 16, 11, 0.22));
+      border-color: rgba(245, 201, 107, 0.1);
+    }
+    html[data-theme="angkor"] .cal-day:hover {
+      background: rgba(245, 201, 107, 0.13);
+      border-color: rgba(245, 201, 107, 0.56);
+      transform: translateY(-2px) scale(1.02);
+    }
+    html[data-theme="angkor"] .cal-day.is-today {
+      animation: angkorTodayPulse 3.4s ease-in-out infinite;
+    }
+    @keyframes angkorTodayPulse {
+      0%, 100% { box-shadow: inset 0 0 0 1px rgba(245, 201, 107, 0.72), 0 0 14px rgba(245, 168, 66, 0.16); }
+      50%      { box-shadow: inset 0 0 0 1.4px rgba(255, 232, 152, 0.96), 0 0 28px rgba(245, 168, 66, 0.36); }
+    }
+    html[data-theme="angkor"] .cal-day.status-TP {
+      background: linear-gradient(155deg, rgba(52, 214, 159, 0.22), rgba(14, 62, 46, 0.28));
+      border-color: rgba(52, 214, 159, 0.48);
+    }
+    html[data-theme="angkor"] .cal-day.status-SL {
+      background: linear-gradient(155deg, rgba(255, 107, 87, 0.26), rgba(96, 26, 18, 0.32));
+      border-color: rgba(255, 107, 87, 0.54);
+    }
+    html[data-theme="angkor"] .cal-day.status-BE {
+      background: linear-gradient(155deg, rgba(107, 213, 232, 0.2), rgba(16, 48, 58, 0.28));
+      border-color: rgba(107, 213, 232, 0.46);
+    }
+
+    html[data-theme="angkor"] .drawer-panel {
+      background: linear-gradient(175deg, rgba(34, 19, 13, 0.98) 0%, rgba(14, 7, 6, 0.99) 100%);
+      border-left-color: rgba(245, 201, 107, 0.28);
+    }
+    html[data-theme="angkor"] .modal-panel {
+      background: linear-gradient(165deg, rgba(36, 20, 14, 0.98) 0%, rgba(15, 8, 6, 0.99) 100%);
+      border-color: rgba(245, 201, 107, 0.28);
+    }
+    html[data-theme="angkor"] .field-select option { background: #1c100b; color: #fbf4e6; }
+    html[data-theme="angkor"] .inline-edit-input { background: rgba(20, 11, 8, 0.96); }
+    html[data-theme="angkor"] .floating-tooltip { background: rgba(26, 14, 10, 0.97); border-color: rgba(245, 201, 107, 0.34); }
+    html[data-theme="angkor"] .toast { background: rgba(28, 15, 11, 0.97); border-color: rgba(245, 201, 107, 0.54); }
+    html[data-theme="angkor"] .drop-overlay { background: rgba(16, 9, 7, 0.86); }
+    html[data-theme="angkor"] .preview-table th { background: #26140e; }
+    html[data-theme="angkor"] .chart-empty-badge { background: rgba(26, 14, 10, 0.9); border-color: rgba(245, 201, 107, 0.44); }
+    html[data-theme="angkor"] .perf-table tbody tr.is-selected { background: rgba(245, 201, 107, 0.1); }
+    html[data-theme="angkor"] .journal-tab.active {
+      color: #fff3d1;
+      background: linear-gradient(135deg, rgba(245, 166, 66, 0.26), rgba(201, 65, 46, 0.16));
+      border-color: rgba(245, 201, 107, 0.5);
+    }
+    html[data-theme="angkor"] .chart-mode-thumb {
+      background: linear-gradient(135deg, rgba(245, 152, 56, 0.34), rgba(201, 65, 46, 0.2));
+      border-color: rgba(245, 201, 107, 0.5);
+    }
+    html[data-theme="angkor"] .edit-banner {
+      background: linear-gradient(95deg, rgba(245, 166, 66, 0.2), rgba(201, 65, 46, 0.14));
+      border-color: rgba(245, 201, 107, 0.46);
+    }
   </style>
 </head>
 <body>
@@ -1143,12 +1813,32 @@
     <div class="cosmos-grid"></div>
     <div class="cosmos-grain"></div>
     <div class="christmas-snow">
-      <span class="flake"></span><span class="flake"></span><span class="flake"></span>
-      <span class="flake"></span><span class="flake"></span><span class="flake"></span>
-      <span class="flake"></span><span class="flake"></span><span class="flake"></span>
-      <span class="flake"></span><span class="flake"></span><span class="flake"></span>
-      <span class="flake"></span><span class="flake"></span><span class="flake"></span>
-      <span class="flake"></span><span class="flake"></span><span class="flake"></span>
+      <span class="flake"></span><span class="flake flake-star"></span><span class="flake"></span><span class="flake"></span>
+      <span class="flake"></span><span class="flake flake-star"></span><span class="flake"></span><span class="flake"></span>
+      <span class="flake"></span><span class="flake"></span><span class="flake flake-star"></span><span class="flake"></span>
+      <span class="flake"></span><span class="flake"></span><span class="flake flake-star"></span><span class="flake"></span>
+      <span class="flake"></span><span class="flake flake-star"></span><span class="flake"></span><span class="flake"></span>
+      <span class="flake"></span><span class="flake flake-star"></span><span class="flake"></span><span class="flake"></span>
+      <span class="flake"></span><span class="flake flake-star"></span><span class="flake"></span><span class="flake"></span>
+      <span class="flake flake-star"></span><span class="flake"></span><span class="flake"></span><span class="flake"></span>
+    </div>
+    <div class="christmas-stars">
+      <span class="xmas-star"></span><span class="xmas-star"></span><span class="xmas-star"></span><span class="xmas-star"></span>
+      <span class="xmas-star"></span><span class="xmas-star"></span><span class="xmas-star"></span><span class="xmas-star"></span>
+    </div>
+    <div class="angkor-scene">
+      <div class="angkor-rays"></div>
+      <div class="angkor-sun"></div>
+      <div class="angkor-temple"></div>
+      <div class="angkor-reflection"></div>
+    </div>
+    <div class="angkor-particles">
+      <span class="ak-p"></span><span class="ak-p ak-lantern"></span><span class="ak-p ak-petal"></span><span class="ak-p"></span>
+      <span class="ak-p"></span><span class="ak-p ak-petal"></span><span class="ak-p"></span><span class="ak-p ak-lantern"></span>
+      <span class="ak-p"></span><span class="ak-p ak-petal"></span><span class="ak-p"></span><span class="ak-p ak-lantern"></span>
+      <span class="ak-p"></span><span class="ak-p ak-petal"></span><span class="ak-p"></span><span class="ak-p ak-lantern"></span>
+      <span class="ak-p"></span><span class="ak-p ak-petal"></span><span class="ak-p"></span><span class="ak-p ak-petal"></span>
+      <span class="ak-p"></span><span class="ak-p"></span><span class="ak-p"></span><span class="ak-p"></span>
     </div>
   </div>
 
@@ -1708,7 +2398,7 @@
             <label class="theme-card is-christmas-card" id="themeCardChristmas">
               <input type="radio" name="custUiStyle" value="christmas" />
               <div class="theme-card-top">
-                <span class="theme-card-title">&#127876; Christmas UI</span>
+                <span class="theme-card-title">&#127876; Christmas</span>
                 <span class="theme-card-check" aria-hidden="true">&#10003;</span>
               </div>
               <div class="theme-swatch-row" aria-hidden="true">
@@ -1717,12 +2407,26 @@
                 <span class="theme-swatch" style="background:#f3d27a;"></span>
                 <span class="theme-swatch" style="background:#2fd48f;"></span>
               </div>
-              <span class="theme-card-sub">Evergreen, Holly Red, Fairy Lights &amp; Snow</span>
+              <span class="theme-card-sub">Aurora, Lights &amp; Snow FX</span>
+            </label>
+            <label class="theme-card is-angkor-card" id="themeCardAngkor">
+              <input type="radio" name="custUiStyle" value="angkor" />
+              <div class="theme-card-top">
+                <span class="theme-card-title">&#127472;&#127469; Angkor Wat</span>
+                <span class="theme-card-check" aria-hidden="true">&#10003;</span>
+              </div>
+              <div class="theme-swatch-row" aria-hidden="true">
+                <span class="theme-swatch" style="background:#180f0b;"></span>
+                <span class="theme-swatch" style="background:#f5c96b;"></span>
+                <span class="theme-swatch" style="background:#ff6b57;"></span>
+                <span class="theme-swatch" style="background:#6bd5e8;"></span>
+              </div>
+              <span class="theme-card-sub">Sunrise, Lanterns &amp; Lotus FX</span>
             </label>
           </div>
           <label class="switch-row" id="custSnowRow" hidden>
             <input type="checkbox" id="custChristmasSnow" checked />
-            <span>Enable gentle falling snowfall animation</span>
+            <span id="custEffectsLabel">Enable gentle falling snowfall animation</span>
           </label>
         </div>
 
@@ -2306,7 +3010,7 @@
           slTpSubtitle: raw.slTpSubtitle !== undefined ? String(raw.slTpSubtitle) : DEFAULT_SETTINGS.slTpSubtitle,
           beSubtitleOverride: raw.beSubtitleOverride !== undefined ? String(raw.beSubtitleOverride) : '',
           autoSignOutcomes: typeof raw.autoSignOutcomes === 'boolean' ? raw.autoSignOutcomes : true,
-          uiStyle: String(raw.uiStyle || '').trim().toLowerCase() === 'christmas' ? 'christmas' : 'obsidian',
+          uiStyle: normalizeUiStyle(raw.uiStyle),
           snowEnabled: typeof raw.snowEnabled === 'boolean' ? raw.snowEnabled : true,
           countOffsets: normalizeOffsets(raw.countOffsets)
         };
@@ -3923,8 +4627,15 @@
       /* ================= THEME & RENDERING ================= */
       let custPreviewActive = false;
 
+      function normalizeUiStyle(val) {
+        const s = String(val || '').trim().toLowerCase();
+        if (s === 'christmas') return 'christmas';
+        if (s === 'angkor' || s === 'angkor_wat' || s === 'angkorwat' || s === 'cambodia') return 'angkor';
+        return 'obsidian';
+      }
+
       function getThemePalette(styleOverride) {
-        const style = styleOverride || document.documentElement.dataset.theme || state.settings.uiStyle || 'obsidian';
+        const style = normalizeUiStyle(styleOverride || document.documentElement.dataset.theme || state.settings.uiStyle);
         if (style === 'christmas') {
           return {
             style: 'christmas',
@@ -3945,6 +4656,28 @@
             areaStart: 'rgba(243,210,122,0.28)',
             areaMid: 'rgba(47,212,143,0.12)',
             crosshair: 'rgba(243,210,122,0.42)'
+          };
+        }
+        if (style === 'angkor') {
+          return {
+            style: 'angkor',
+            metaColor: '#0d0807',
+            gold: '#f5c96b',
+            goldBright: '#fff0be',
+            mint: '#34d69f',
+            coral: '#ff6b57',
+            ice: '#6bd5e8',
+            voidBg: '#0d0807',
+            pointBorder: '#160c09',
+            tooltipBg: 'rgba(26,14,10,0.97)',
+            tooltipBorder: 'rgba(245,201,107,0.34)',
+            tooltipBody: '#d8c2a1',
+            tick: '#9c8263',
+            grid: 'rgba(245,201,107,0.07)',
+            gridX: 'rgba(245,201,107,0.035)',
+            areaStart: 'rgba(245,190,82,0.3)',
+            areaMid: 'rgba(255,107,87,0.1)',
+            crosshair: 'rgba(245,201,107,0.44)'
           };
         }
         return {
@@ -3970,30 +4703,40 @@
       }
 
       function applyTheme(style, snowEnabled) {
-        const isXmas = String(style || '').toLowerCase() === 'christmas';
-        if (isXmas) {
-          document.documentElement.dataset.theme = 'christmas';
-          document.documentElement.dataset.snow = snowEnabled === false ? 'off' : 'on';
-        } else {
+        const mode = normalizeUiStyle(style);
+        if (mode === 'obsidian') {
           delete document.documentElement.dataset.theme;
           delete document.documentElement.dataset.snow;
+        } else {
+          document.documentElement.dataset.theme = mode;
+          document.documentElement.dataset.snow = snowEnabled === false ? 'off' : 'on';
         }
         const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', isXmas ? '#06130e' : '#050507');
+        if (meta) meta.setAttribute('content', mode === 'christmas' ? '#06130e' : (mode === 'angkor' ? '#0d0807' : '#050507'));
       }
 
       function updateThemePickerCards(style, snowEnabled) {
-        const isXmas = String(style || '').toLowerCase() === 'christmas';
+        const mode = normalizeUiStyle(style);
         const obsRadio = document.querySelector('input[name="custUiStyle"][value="obsidian"]');
         const xmasRadio = document.querySelector('input[name="custUiStyle"][value="christmas"]');
-        if (obsRadio) obsRadio.checked = !isXmas;
-        if (xmasRadio) xmasRadio.checked = isXmas;
+        const akRadio = document.querySelector('input[name="custUiStyle"][value="angkor"]');
+        if (obsRadio) obsRadio.checked = mode === 'obsidian';
+        if (xmasRadio) xmasRadio.checked = mode === 'christmas';
+        if (akRadio) akRadio.checked = mode === 'angkor';
         const obsCard = document.getElementById('themeCardObsidian');
         const xmasCard = document.getElementById('themeCardChristmas');
-        if (obsCard) obsCard.classList.toggle('active', !isXmas);
-        if (xmasCard) xmasCard.classList.toggle('active', isXmas);
+        const akCard = document.getElementById('themeCardAngkor');
+        if (obsCard) obsCard.classList.toggle('active', mode === 'obsidian');
+        if (xmasCard) xmasCard.classList.toggle('active', mode === 'christmas');
+        if (akCard) akCard.classList.toggle('active', mode === 'angkor');
         const snowRow = document.getElementById('custSnowRow');
-        if (snowRow) snowRow.hidden = !isXmas;
+        if (snowRow) snowRow.hidden = mode === 'obsidian';
+        const fxLabel = document.getElementById('custEffectsLabel');
+        if (fxLabel) {
+          fxLabel.textContent = mode === 'angkor'
+            ? 'Enable lanterns, lotus petals & sparkle FX'
+            : 'Enable gentle falling snowfall & sparkle FX';
+        }
         const snowInput = document.getElementById('custChristmasSnow');
         if (snowInput && typeof snowEnabled === 'boolean') snowInput.checked = snowEnabled;
       }
@@ -4632,7 +5375,7 @@
         saveState();
         document.getElementById('customizeModal').classList.remove('open');
         renderAll();
-        showToast(state.settings.uiStyle === 'christmas' ? 'Christmas UI saved & applied' : 'Workspace customized & saved');
+        showToast(state.settings.uiStyle === 'christmas' ? 'Christmas UI saved & applied' : (state.settings.uiStyle === 'angkor' ? 'Angkor Wat UI saved & applied' : 'Workspace customized & saved'));
       }
 
       /* ================= DRAWER CRUD ================= */
@@ -4997,12 +5740,26 @@
         const previewCustTheme = () => {
           const pickedStyle = document.querySelector('input[name="custUiStyle"]:checked')?.value || 'obsidian';
           const pickedSnow = document.getElementById('custChristmasSnow').checked;
+          const prevTheme = document.documentElement.dataset.theme;
           custPreviewActive = true;
           updateThemePickerCards(pickedStyle, pickedSnow);
           applyTheme(pickedStyle, pickedSnow);
           const m = computeMetrics();
           renderKPIs(m);
           renderChart(m);
+          if (pickedStyle === 'christmas' && prevTheme !== 'christmas' && pickedSnow) {
+            const card = document.getElementById('themeCardChristmas');
+            if (card) {
+              const rect = card.getBoundingClientRect();
+              spawnThemeBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, 'christmas');
+            }
+          } else if (pickedStyle === 'angkor' && prevTheme !== 'angkor' && pickedSnow) {
+            const card = document.getElementById('themeCardAngkor');
+            if (card) {
+              const rect = card.getBoundingClientRect();
+              spawnThemeBurst(rect.left + rect.width / 2, rect.top + rect.height / 2, 12, 'angkor');
+            }
+          }
         };
         document.querySelectorAll('input[name="custUiStyle"]').forEach(r => r.addEventListener('change', previewCustTheme));
         document.getElementById('custChristmasSnow').addEventListener('change', previewCustTheme);
@@ -5427,6 +6184,56 @@
 
         let rz = null;
         window.addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(() => { const m = computeMetrics(); renderCalendar(m); renderChart(m); }, 120); });
+
+        // Interactive sparkle burst on buttons / calendar cells when Christmas or Angkor Wat FX are active
+        let lastBurstAt = 0;
+        document.addEventListener('click', (ev) => {
+          const activeTheme = document.documentElement.dataset.theme;
+          if ((activeTheme !== 'christmas' && activeTheme !== 'angkor') || document.documentElement.dataset.snow !== 'on') return;
+          if (!ev.target.closest('button, .cal-day, .theme-card')) return;
+          const now = Date.now();
+          if (now - lastBurstAt < 180) return;
+          lastBurstAt = now;
+          const x = ev.clientX || (window.innerWidth / 2);
+          const y = ev.clientY || (window.innerHeight / 2);
+          spawnThemeBurst(x, y, 7, activeTheme);
+        }, { passive: true });
+      }
+
+      function spawnThemeBurst(x, y, count = 7, mode = 'christmas') {
+        try {
+          if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          const total = Math.min(Math.max(count, 4), 14);
+          const isAngkor = mode === 'angkor';
+          const palette = isAngkor
+            ? ['#ffe399', '#f5b947', '#ff825c', '#6bd5e8']
+            : ['#ffe699', '#d8f5ff', '#ff6e82', '#4ef0ab'];
+          for (let i = 0; i < total; i++) {
+            const p = document.createElement('span');
+            const kind = i % 3 === 0 ? 'is-star' : (i % 3 === 1 ? (isAngkor ? 'is-petal' : 'is-flake') : '');
+            p.className = `xmas-burst-particle${kind ? ' ' + kind : ''}`;
+            const angle = (Math.PI * 2 * i) / total + (Math.random() - 0.5) * 0.45;
+            const dist = 24 + Math.random() * 44;
+            const dx = Math.cos(angle) * dist;
+            const dy = Math.sin(angle) * dist - 14;
+            const rot = (Math.random() > 0.5 ? 1 : -1) * (90 + Math.round(Math.random() * 140));
+            p.style.left = `${x}px`;
+            p.style.top = `${y}px`;
+            p.style.setProperty('--bx', `${dx.toFixed(1)}px`);
+            p.style.setProperty('--by', `${dy.toFixed(1)}px`);
+            p.style.setProperty('--br', `${rot}deg`);
+            if (!kind) {
+              const sz = 4 + Math.random() * 4;
+              p.style.width = `${sz.toFixed(1)}px`;
+              p.style.height = `${sz.toFixed(1)}px`;
+              const c = palette[i % palette.length];
+              p.style.background = c;
+              p.style.boxShadow = `0 0 8px ${c}`;
+            }
+            document.body.appendChild(p);
+            setTimeout(() => p.remove(), 760);
+          }
+        } catch {}
       }
 
       async function init() {

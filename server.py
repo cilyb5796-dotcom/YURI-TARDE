@@ -235,7 +235,7 @@ def sanitize_settings(raw, fallback: dict | None = None) -> dict:
         "slTpSubtitle": str(raw["slTpSubtitle"]) if "slTpSubtitle" in raw and raw["slTpSubtitle"] is not None else base["slTpSubtitle"],
         "beSubtitleOverride": str(raw.get("beSubtitleOverride") or ""),
         "autoSignOutcomes": raw["autoSignOutcomes"] if isinstance(raw.get("autoSignOutcomes"), bool) else True,
-        "uiStyle": "christmas" if str(raw.get("uiStyle") or "").strip().lower() == "christmas" else "obsidian",
+        "uiStyle": str(raw.get("uiStyle") or "").strip().lower() if str(raw.get("uiStyle") or "").strip().lower() in {"christmas", "angkor"} else "obsidian",
         "snowEnabled": raw["snowEnabled"] if isinstance(raw.get("snowEnabled"), bool) else True,
         "countOffsets": {
             "tp": to_int(off_raw.get("tp", 0)),
