@@ -8,7 +8,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0c10'/%3E%3Crect x='2' y='2' width='60' height='60' rx='14' fill='none' stroke='%23e7c982' stroke-opacity='0.6' stroke-width='2'/%3E%3Cpath d='M14 43 L26 30 L35 36 L50 20' fill='none' stroke='%232ce59b' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='20' r='4.2' fill='%23e7c982'/%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600;700&family=Geist:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script id="chartJsScript" src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
   <style>
     /* ================================================================
@@ -73,9 +73,9 @@
       --r-pill: 999px;
 
       --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
-      --font-display: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
-      --font-mono: "JetBrains Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --font-display: "Plus Jakarta Sans", "Geist", "Noto Sans Khmer", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      --font-sans: "Geist", "Plus Jakarta Sans", "Noto Sans Khmer", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, system-ui, sans-serif;
+      --font-mono: "Geist Mono", "Cascadia Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -90,7 +90,7 @@
       -moz-osx-font-smoothing: grayscale;
       text-rendering: optimizeLegibility;
       scroll-behavior: smooth;
-      overscroll-behavior-y: contain;
+      scroll-padding-top: 84px;
       overflow-x: clip;
     }
 
@@ -101,7 +101,6 @@
       background: var(--bg-void);
       line-height: 1.5;
       overflow-x: clip;
-      overscroll-behavior-y: contain;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -110,10 +109,15 @@
       touch-action: manipulation;
       -webkit-tap-highlight-color: transparent;
     }
-    .table-wrap, .inspector-list, .drawer-body, .modal-panel, .preview-table-wrap, .journal-textarea {
+    .drawer-body, .modal-panel {
       -webkit-overflow-scrolling: touch;
       scroll-behavior: smooth;
       overscroll-behavior: contain;
+    }
+    .table-wrap, .inspector-list, .preview-table-wrap, .journal-textarea {
+      -webkit-overflow-scrolling: touch;
+      scroll-behavior: smooth;
+      overscroll-behavior: auto;
     }
     button:active, .journal-tab:active, .filter-pill:active, .chart-mode-btn:active, .mode-card:active, .theme-card:active {
       scale: 0.96;
@@ -318,7 +322,7 @@
     }
     html:not([data-snow="off"]) .glass-card:nth-child(2n) { animation-delay: -1.5s; }
     html:not([data-snow="off"]) .glass-card:nth-child(3n) { animation-delay: -2.8s; }
-    html:not([data-snow="off"]) .app-shell > .glass-card { animation-name: floatBoxSoft, glowPulse; animation-duration: 5.4s, 6.5s; }
+    html:not([data-snow="off"]) .app-shell > .glass-card { animation-name: glowPulse; animation-duration: 6.5s; }
     html:not([data-snow="off"]) .app-shell > .glass-card:nth-of-type(even) { animation-delay: -2.1s; }
     .glass-card:focus-within { animation-play-state: paused !important; }
     @media (hover: hover) and (pointer: fine) {
@@ -328,7 +332,7 @@
         translate: 0 -6px;
         scale: 1.008;
       }
-      .app-shell > .glass-card:hover { translate: 0 -4px; scale: 1.004; }
+      .app-shell > .glass-card:hover { translate: none; scale: none; }
       .kpi-card:hover { translate: 0 -10px; scale: 1.022; }
     }
 
@@ -387,10 +391,6 @@
     @keyframes floatBox {
       0%, 100% { transform: translate3d(0, 0px, 0); }
       50%      { transform: translate3d(0, -8px, 0); }
-    }
-    @keyframes floatBoxSoft {
-      0%, 100% { transform: translate3d(0, 0px, 0); }
-      50%      { transform: translate3d(0, -5px, 0); }
     }
     @keyframes floatImage {
       0%, 100% { transform: translate3d(0, 0px, 0) scale(1); }
@@ -517,7 +517,7 @@
     .hero-title-group { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
     .page-title {
       font-family: var(--font-display); font-size: clamp(2rem, 4.4vw, 3.1rem);
-      font-weight: 700; letter-spacing: -0.045em; line-height: 1.02;
+      font-weight: 800; letter-spacing: -0.035em; line-height: 1.04;
       background: linear-gradient(180deg, #ffffff 10%, #cfd6e4 100%);
       -webkit-background-clip: text; background-clip: text; color: transparent;
       min-height: 1.04em;
@@ -846,7 +846,7 @@
     .sort-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 12px; border-radius: var(--r-pill); font-size: 0.73rem; font-weight: 500; color: var(--ink-2); background: rgba(255,255,255,0.045); border: 1px solid var(--line-soft); transition: all 0.16s ease; }
     .sort-btn:hover { background: rgba(255,255,255,0.1); color: var(--ink-1); }
 
-    .table-wrap { position: relative; z-index: 1; width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    .table-wrap { position: relative; z-index: 1; width: 100%; max-width: 100%; overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch; touch-action: pan-x pan-y; }
     .table-wrap.is-empty { overflow-x: hidden; }
     @media (max-width: 600px) {
       .table-wrap.is-empty thead { display: none; }
@@ -5834,8 +5834,8 @@
               }
             },
             scales: {
-              x: { grid: { color: pal.gridX, drawTicks: false }, border: { display: false }, ticks: { color: pal.tick, padding: 10, font: { family: 'Inter, system-ui, sans-serif', size: 11 } } },
-              y: { min: yMin, max: yMax, grid: { color: pal.grid, drawTicks: false }, border: { display: false }, ticks: { stepSize: step, color: pal.tick, padding: 10, maxTicksLimit: 7, font: { family: 'JetBrains Mono, monospace', size: 11 }, callback: (v) => formatAxisValue(Number(v), step) } }
+              x: { grid: { color: pal.gridX, drawTicks: false }, border: { display: false }, ticks: { color: pal.tick, padding: 10, font: { family: 'Geist, Plus Jakarta Sans, system-ui, sans-serif', size: 11 } } },
+              y: { min: yMin, max: yMax, grid: { color: pal.grid, drawTicks: false }, border: { display: false }, ticks: { stepSize: step, color: pal.tick, padding: 10, maxTicksLimit: 7, font: { family: 'Geist Mono, monospace', size: 11 }, callback: (v) => formatAxisValue(Number(v), step) } }
             },
             onClick: (_e, els) => { if (els?.length && series[els[0].index]?.iso) { state.selectedDate = series[els[0].index].iso; openDrawer(state.selectedDate, null); } }
           }
@@ -5865,12 +5865,12 @@
         const grid = [];
         for (let v = yMin; v <= yMax + step * 0.01; v += step) {
           const y = yAt(v).toFixed(2);
-          grid.push(`<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="${pal.grid}" stroke-width="1"/><text x="${padL-10}" y="${Number(y)+4}" text-anchor="end" fill="${pal.tick}" font-family="JetBrains Mono, monospace" font-size="11">${escapeHtml(formatAxisValue(v, step))}</text>`);
+          grid.push(`<line x1="${padL}" y1="${y}" x2="${w-padR}" y2="${y}" stroke="${pal.grid}" stroke-width="1"/><text x="${padL-10}" y="${Number(y)+4}" text-anchor="end" fill="${pal.tick}" font-family="Geist Mono, monospace" font-size="11">${escapeHtml(formatAxisValue(v, step))}</text>`);
         }
         const dense = w < 520;
         const stride = Math.max(1, Math.ceil(coords.length / (dense ? 5 : 10)));
         const xLbl = coords.filter((_, i) => i === 0 || i === coords.length - 1 || i % stride === 0)
-          .map(c => `<text x="${c.x.toFixed(2)}" y="${h-10}" text-anchor="middle" fill="${pal.tick}" font-family="Inter, sans-serif" font-size="${dense ? 10 : 11}">${escapeHtml(c.p.label)}</text>`).join('');
+          .map(c => `<text x="${c.x.toFixed(2)}" y="${h-10}" text-anchor="middle" fill="${pal.tick}" font-family="Geist, Plus Jakarta Sans, sans-serif" font-size="${dense ? 10 : 11}">${escapeHtml(c.p.label)}</text>`).join('');
         const dots = isEmpty ? '' : coords.map((c, idx) => `<circle cx="${c.x.toFixed(2)}" cy="${c.y.toFixed(2)}" r="5" fill="${getPointColor(c.p.status)}" stroke="${pal.pointBorder}" stroke-width="2" data-svg-idx="${idx}" style="cursor:pointer;"/>`).join('');
 
         container.innerHTML = `<svg viewBox="0 0 ${w} ${h}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Equity curve chart">
